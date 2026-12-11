@@ -1,0 +1,7 @@
+.projectFiles/*
+
+packed/*
+custom_refs.txt
+*.zip
+layout.xml
+OnlyCyberSkanks.code-workspace
