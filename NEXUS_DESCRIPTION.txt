@@ -50,15 +50,6 @@ Fame in Night City comes with a price. As your subscriber count climbs, an obses
 [/list]
 [/spoiler]
 
-[spoiler][b][color=#ff3344]@V_Watch3r Stalker Arc (Mild Spoilers)[/color][/b]
-[list]
-[*][b]Pacing (Zero Text Spam):[/b] @V_Watch3r only checks for escalation when V uploads a photo on her PC and advances [b]at most +1 stage per upload[/b] (and waits until V reads & replies to the previous Holo-phone text before sending the next).
-[*][b]8 Escalating Stages:[/b] Unlocks across [b]250 / 700 / 1,400 / 2,400 / 3,800 / 5,500 / 7,500 / 9,500 subscribers[/b] with custom Holo-phone threads, avatar, creepy photo comments, and HUD/sidebar alerts.
-[*][b]Stage 8 Showdown & Ambush:[/b] Pins a crimson showdown marker on the map, GPS, 3D HUD, and Quest Journal against a buffed Tier-3 Netrunner mini-boss. Ignore the challenge for 4+ in-game hours outdoors and @V_Watch3r will ambush V on the street instead.
-[*][b]Victory Reward:[/b] Neutralizing @V_Watch3r awards [b]+€$1,800 bounty[/b] + [b]+450 viral subscribers[/b], sends a final [code]NETWATCH // SYSTEM [SIGNAL TERMINATED][/code] ping, and permanently resolves the arc on that save.
-[/list]
-[/spoiler]
-
 [line]
 
 [size=4][color=#30fa9e][b]// OPTIONAL MOD SYNERGIES (AUTO-DETECTED)[/b][/color][/size]
@@ -136,3 +127,7 @@ Those are Club/House venues in Negotiable Affection rather than street apartment
 [center][size=3][color=#ff2e88][b]// CREDITS & THANKS[/b][/color][/size]
 [size=2]Built for the Cyberpunk 2077 modding community.
 Huge thanks to the authors of [b]RED4ext[/b], [b]redscript[/b], [b]Codeware[/b], [b]TweakXL[/b], [b]Browser Extension[/b], [b]Negotiable Affection[/b], [b]NA Client List[/b], [b]NightlyNow.Holo[/b], [b]StreetLocationSystem[/b], and [b]WolvenKit[/b].[/size][/center]
+
+[center][img]https://raw.githubusercontent.com/MordeakTechnica/JoyWare/master/docs/images/skankworks_skunk_v3.png[/img][/center]
+
+[left][color=#ffd700][b]PART OF THE NIGHT CITY SKANKWORKS ECOSYSTEM[/b][/color][/left]
