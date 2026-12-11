@@ -196,7 +196,14 @@ public class OCSStalkerPhoneListener extends ContactHandler {
             return;
         }
         let stage = stalker.GetStage();
-        if stage < 1 || stage > 9 {
+        if !OCSSettings.IsStalkerEnabled(gi) || stage < 1 {
+            let holoOff = HoloSystem.Get(this.m_player);
+            if IsDefined(holoOff) {
+                this.Unregister(holoOff);
+            }
+            return;
+        }
+        if stage > 9 {
             return;
         }
 

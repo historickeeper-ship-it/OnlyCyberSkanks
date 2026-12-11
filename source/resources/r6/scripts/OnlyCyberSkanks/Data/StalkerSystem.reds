@@ -254,6 +254,9 @@ public class OnlyCyberSkanksStalkerSystem extends ScriptableSystem {
     }
 
     public func MaybeGenerateStalkerComment(out outComment: PostComment) -> Bool {
+        if !OCSSettings.IsStalkerEnabled(this.GetGameInstance()) {
+            return false;
+        }
         if this.m_stage < 1 || this.m_stage > 8 {
             return false;
         }
@@ -346,6 +349,9 @@ public class OnlyCyberSkanksStalkerSystem extends ScriptableSystem {
     // Advances at most +1 stage per photo upload, and only after V has replied to the
     // previous stage's Holo-phone text (when NightlyNow.Holo is installed), preventing text spam.
     public func EvaluateProgression(subs: Int32, ocs: ref<OnlyCyberSkanksSystem>) -> String {
+        if !OCSSettings.IsStalkerEnabled(this.GetGameInstance()) {
+            return "";
+        }
         if this.m_stage >= 8 {
             return "";
         }
@@ -429,8 +435,35 @@ public class OnlyCyberSkanksStalkerSystem extends ScriptableSystem {
         );
     }
 
+    public func OnStalkerDisabled() -> Void {
+        this.m_monitorSeq += 1;
+        this.ClearShowdownPins();
+        if this.m_stalkerSpawned && EntityID.IsDefined(this.m_stalkerEntityID) {
+            GameInstance.GetDynamicEntitySystem().DeleteEntity(this.m_stalkerEntityID);
+            this.m_stalkerSpawned = false;
+        }
+        this.UpdateTrackerHUD();
+    }
+
+    public func ResetAllProgress() -> Void {
+        this.m_stage = 0;
+        this.m_showdownPosX = 0.0;
+        this.m_showdownPosY = 0.0;
+        this.m_showdownPosZ = 0.0;
+        this.m_showdownStartGameHour = 0;
+        this.m_ambushOccurred = false;
+        this.m_lastPhoneNotifiedStage = 0;
+        this.m_lastPhoneRepliedStage = 0;
+        this.m_showdownSpotName = "";
+        this.m_showdownDistrict = "";
+        this.m_spawnElapsed = 0.0;
+        this.m_hasLastPos = false;
+        this.OnStalkerDisabled();
+    }
+
     public func RestoreIfActive(game: GameInstance) -> Void {
-        if this.m_stage != 8 {
+        if !OCSSettings.IsStalkerEnabled(game) || this.m_stage != 8 {
+            this.ClearShowdownPins();
             this.UpdateTrackerHUD();
             return;
         }
@@ -749,7 +782,7 @@ public class OnlyCyberSkanksStalkerSystem extends ScriptableSystem {
     // ------------------------------------------------------------------------
 
     public func GetJournalDetails(out outTitle: String, out outObj: String, out outMeta: String) -> Bool {
-        if this.m_stage != 8 {
+        if !OCSSettings.IsStalkerEnabled(this.GetGameInstance()) || this.m_stage != 8 {
             return false;
         }
         outTitle = "STALKER SHOWDOWN: @V_Watch3r";

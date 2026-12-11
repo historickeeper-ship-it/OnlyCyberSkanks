@@ -201,7 +201,7 @@ public class PhotoGalleryBridge {
             let sys = OnlyCyberSkanksSystem.GetInstance(this.m_game);
             let hasSys = IsDefined(sys);
             let avatarHash: Uint32 = hasSys ? sys.GetProfilePhotoHash() : 0u;
-            let maxRecent = PhotoGalleryBridge.GetMaxRecentShots();
+            let maxRecent = OCSSettings.GetPhotoSyncLimit(this.m_game);
 
             let k: Int32 = 0;
             while k < count {

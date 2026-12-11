@@ -602,7 +602,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             let unused = this.CollectUnusedShots(sys);
             let unusedCount = ArraySize(unused);
             let capNote = (IsDefined(this.m_gallery) && this.m_gallery.IsFolderCapped())
-                ? s" (showing newest \(PhotoGalleryBridge.GetMaxRecentShots()) of \(this.m_gallery.GetTotalFolderCount()) + published)"
+                ? s" (showing newest \(OCSSettings.GetPhotoSyncLimit(this.m_game)) of \(this.m_gallery.GetTotalFolderCount()) + published)"
                 : "";
             if unusedCount > 0 {
                 this.m_statusText.SetText(s"Found \(unusedCount) unused Photo Mode capture(s) ready to upload\(capNote).");
@@ -795,7 +795,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         // 3b. Stalker DM Alert (@V_Watch3r)
         if IsDefined(this.m_sideStalkerHeader) && IsDefined(this.m_sideStalkerText) {
             let stalker = OnlyCyberSkanksStalkerSystem.GetInstance(this.m_game);
-            let stStage = IsDefined(stalker) ? stalker.GetStage() : 0;
+            let stStage = (OCSSettings.IsStalkerEnabled(this.m_game) && IsDefined(stalker)) ? stalker.GetStage() : 0;
             if stStage >= 1 {
                 this.m_sideStalkerHeader.SetVisible(true);
                 this.m_sideStalkerText.SetVisible(true);

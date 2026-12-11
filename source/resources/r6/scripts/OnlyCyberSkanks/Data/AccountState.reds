@@ -75,6 +75,62 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         this.SyncProgressionFacts();
     }
 
+    public func ClearCachedShots() -> Void {
+        ArrayClear(this.m_cachedShots);
+    }
+
+    public func ResetAllProgress() -> Void {
+        this.m_subscribers = 0;
+        this.m_pendingEddies = 0;
+        this.m_totalEarned = 0;
+        this.m_nextPostId = 1;
+        ArrayClear(this.m_posts);
+        ArrayClear(this.m_uploadedHashes);
+        ArrayClear(this.m_uploadedPostIds);
+        ArrayClear(this.m_uploadedLikes);
+        ArrayClear(this.m_uploadedEarnings);
+        ArrayClear(this.m_uploadedVibeIds);
+        ArrayClear(this.m_uploadedBrightness);
+        this.m_highestRankTier = 1;
+        this.m_defeatedRivalsCount = 0;
+        this.m_uploadStreak = 0;
+        this.m_wordOfMouthSubs = 0;
+        this.m_naFameBonusEarned = 0;
+        this.m_hasAccount = false;
+        this.m_profilePhotoHash = 0u;
+        ArrayClear(this.m_unlockedOfferIds);
+        this.m_nextContactSubGoal = RandRange(25, 60);
+        this.m_unreadContactCount = 0;
+        ArrayClear(this.m_rivalSubs);
+        ArrayClear(this.m_rivalDefeatedFlags);
+        this.m_lastRivalSimGameHour = 0;
+        this.m_dailyGoalDay = 0;
+        this.m_dailyUploadsToday = 0;
+        this.m_dailyGoalClaimed = false;
+        this.m_promoSubBoost = false;
+        this.m_promoWhaleBoost = false;
+        this.m_promoViralBoost = false;
+        this.m_bestPostEarnings = 0;
+        this.m_bestPostLikes = 0;
+        this.m_lastUploadDay = 0;
+        this.m_lastViralPushDay = 0;
+        this.m_completedMeetups = 0;
+        ArrayClear(this.m_completedOfferIds);
+        ArrayClear(this.m_completedOfferCounts);
+        this.m_activeCollabRivalIdx = 0;
+        ArrayClear(this.m_completedCollabRivals);
+        this.m_completedCollabsCount = 0;
+        ArrayClear(this.m_repliedPhotoHashes);
+        this.m_lastMilestoneBanner = "";
+        ArrayClear(this.m_rivalLastDeltas);
+        ArrayClear(this.m_activityLog);
+        ArrayClear(this.m_cachedShots);
+
+        this.EnsureRivalsInitialized();
+        this.RefreshDailyGoalState();
+        this.SyncProgressionFacts();
+    }
+
     public func GetSubscribers() -> Int32 {
         return this.m_subscribers;
     }
@@ -727,7 +783,7 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         ArrayPush(this.m_repliedPhotoHashes, pathHash);
         let rank = this.GetCurrentRank();
         gainedSubs = RandRange(3, 9) + rank.tier;
-        gainedEddies = RandRange(25, 61) + (rank.tier * 10);
+        gainedEddies = OCSSettings.ScaleEddies(this.GetGameInstance(), RandRange(25, 61) + (rank.tier * 10));
         this.m_subscribers += gainedSubs;
         this.m_pendingEddies += gainedEddies;
         this.PushActivity(s"Replied to fans (+€$\(gainedEddies) tips, +\(gainedSubs) subs)!");
@@ -892,7 +948,7 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
             this.m_dailyUploadsToday += 1;
             if !this.m_dailyGoalClaimed && this.m_dailyUploadsToday >= this.GetDailyGoalTarget() {
                 this.m_dailyGoalClaimed = true;
-                dailyBonus = this.GetDailyGoalReward();
+                dailyBonus = OCSSettings.ScaleEddies(game, this.GetDailyGoalReward());
                 this.m_subscribers += 25;
                 completedDailyNow = true;
             }
@@ -922,7 +978,7 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         let naSilentBonusPct = NABridge.GetSilentNACashMultiplierBonusPct(game);
         let naGlobalScalePct = NABridge.GetSilentNAGlobalPayScalePct(game);
         let totalMultiplierPct = rankBefore.payoutMultiplierPct + this.GetStreakBonusPct() + scBonusPct + bodyBonusPct + nightBonusPct + naSilentBonusPct;
-        let postEarnings = (((rawEarnings * totalMultiplierPct) / 100) * naGlobalScalePct) / 100;
+        let postEarnings = OCSSettings.ScaleEddies(game, (((rawEarnings * totalMultiplierPct) / 100) * naGlobalScalePct) / 100);
 
         let milestoneBanner = "";
         let milestoneBonus: Int32 = dailyBonus;
@@ -936,8 +992,8 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
             if StrLen(milestoneBanner) > 0 {
                 milestoneBanner += "  |  ";
             }
-            milestoneBanner += s"DAILY GOAL COMPLETE (+€$\(dailyBonus), +35 Subs)!";
-            this.PushActivity(s"Daily Goal complete! +€$\(dailyBonus) & +35 subs");
+            milestoneBanner += s"DAILY GOAL COMPLETE (+€$\(dailyBonus), +25 Subs)!";
+            this.PushActivity(s"Daily Goal complete! +€$\(dailyBonus) & +25 subs");
         }
 
         // Check if this upload completes an active Rival Collab Challenge
@@ -946,20 +1002,21 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
             this.m_activeCollabRivalIdx = 0;
             ArrayPush(this.m_completedCollabRivals, activeCollab.rivalIndex);
             this.m_completedCollabsCount += 1;
-            milestoneBonus += activeCollab.bonusEddies;
+            let collabCash = OCSSettings.ScaleEddies(game, activeCollab.bonusEddies);
+            milestoneBonus += collabCash;
             this.m_subscribers += activeCollab.bonusSubs;
 
             let collabShout: PostComment;
             collabShout.author = activeCollab.handle;
             collabShout.body = activeCollab.shoutoutComment;
-            collabShout.tipAmount = activeCollab.bonusEddies / 4;
+            collabShout.tipAmount = collabCash / 4;
             ArrayInsert(comments, 0, collabShout);
 
             if StrLen(milestoneBanner) > 0 {
                 milestoneBanner += "  |  ";
             }
-            milestoneBanner += s"COLLAB COMPLETE w/ @\(activeCollab.handle) (+€$\(activeCollab.bonusEddies), +\(activeCollab.bonusSubs) Subs)!";
-            this.PushActivity(s"Collab w/ @\(activeCollab.handle) complete! +€$\(activeCollab.bonusEddies) & +\(activeCollab.bonusSubs) subs");
+            milestoneBanner += s"COLLAB COMPLETE w/ @\(activeCollab.handle) (+€$\(collabCash), +\(activeCollab.bonusSubs) Subs)!";
+            this.PushActivity(s"Collab w/ @\(activeCollab.handle) complete! +€$\(collabCash) & +\(activeCollab.bonusSubs) subs");
             this.TryQueuePendingRivalCollab();
         }
 
@@ -974,8 +1031,9 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
                 this.m_rivalDefeatedFlags[rvIdx] = 1;
                 this.m_defeatedRivalsCount += 1;
                 let passedRival = rivals[rvIdx];
-                milestoneBonus += passedRival.defeatBonus;
-                this.PushActivity(s"Passed @\(passedRival.handle) (+€$\(passedRival.defeatBonus))!");
+                let defeatCash = OCSSettings.ScaleEddies(game, passedRival.defeatBonus);
+                milestoneBonus += defeatCash;
+                this.PushActivity(s"Passed @\(passedRival.handle) (+€$\(defeatCash))!");
 
                 let callout: PostComment;
                 callout.author = passedRival.handle;
@@ -986,7 +1044,7 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
                 if StrLen(milestoneBanner) > 0 {
                     milestoneBanner += "  |  ";
                 }
-                milestoneBanner += s"PASSED @\(passedRival.handle) (+€$\(passedRival.defeatBonus))!";
+                milestoneBanner += s"PASSED @\(passedRival.handle) (+€$\(defeatCash))!";
                 let collabHandle = this.TryTriggerRivalCollab(rvIdx);
                 if StrLen(collabHandle) > 0 {
                     milestoneBanner += s"  |  COLLAB DM FROM @\(collabHandle)!";
@@ -1003,8 +1061,9 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
             let t = this.m_highestRankTier + 1;
             while t <= rankAfter.tier {
                 let tierInfo = CreatorProgression.GetRankByTier(t);
-                milestoneBonus += tierInfo.milestoneReward;
-                rankRewardTotal += tierInfo.milestoneReward;
+                let tierCash = OCSSettings.ScaleEddies(game, tierInfo.milestoneReward);
+                milestoneBonus += tierCash;
+                rankRewardTotal += tierCash;
                 bedCredAwarded += NABridge.AwardRankUpBedCred(game, t);
                 t += 1;
             }
