@@ -1,6 +1,16 @@
 # Only CyberSkanks — Cyberpunk 2077 Mod
 
-Adds the **Only CyberSkanks** (`NETdir://onlycyberskanks.net`) website to V's in-game computer browser, allowing players to browse and upload real **Photo Mode** captures from `Pictures\Cyberpunk 2077` with a live thumbnail preview, receive randomized Night City comments and tips, grow a subscriber count, and cash out real eddies.
+Adds **Only CyberSkanks** (`NETdir://onlycyberskanks.net`), a fictional creator website in V's in-game computer browser. Use your real **Photo Mode** captures from `Pictures\Cyberpunk 2077` to build a gallery, attract subscribers, receive Night City comments and tips, and earn eddies.
+
+## What the Mod Does
+The mod turns V into a Night City content creator. You can choose screenshots of V, write and reroll captions, publish original posts, and track their earnings and engagement. Your creator account has persistent subscribers, post history, upload streaks, rank, rival progress, and unclaimed eddies. The site also includes a live leaderboard, creator goals, fan contacts, and optional features that integrate with **Negotiable Affection**.
+
+## How It Works
+1. **Open the site in-game.** Browser Extension adds Only CyberSkanks to the Net directory and opens its custom pages.
+2. **Choose a Photo Mode capture.** The mod uses Cyberpunk 2077's built-in gallery API to find screenshots in your `Pictures\Cyberpunk 2077` folder and show previews in the browser.
+3. **Publish and grow.** Upload an unused capture, choose a caption, and earn subscribers and eddies. Post results, comments, and creator progress are saved with your playthrough.
+4. **Build your creator rank.** Earnings and tips respond to your Street Cred and rank. Rivals progress over in-game time, while goals and milestones offer additional rewards.
+5. **Connect other systems (optional).** If Negotiable Affection is installed, the mod detects it and enables rank bonuses and two-way subscriber growth; it is not required to play.
 
 ## Requirements
 Install these core frameworks for **Cyberpunk 2077 2.2+ (PC)** first:
@@ -34,7 +44,7 @@ Cyberpunk 2077\r6\scripts\OnlyCyberSkanks\
     └── SitePageBuilder.reds
 ```
 
-## How It Works
+## Technical Overview
 - **Site Registration (`OnlyCyberSkanksSite.reds`)**: Hooks into `BrowserGameController` via Browser Extension's `BrowserEventsListener` to add **Only CyberSkanks** to the in-game Net directory and passes `GetSystemRequestsHandler()` to the page controller.
 - **Native Photo Mode Gallery Bridge (`Data/PhotoGalleryBridge.reds`)**: Uses Cyberpunk 2077 2.2+'s built-in SmartFrame / Gallery screenshot API (`inkISystemRequestsHandler` + `GameScreenshotInfo`) to enumerate your real Photo Mode screenshots in `%USERPROFILE%\Pictures\Cyberpunk 2077` (sorted newest first) and stream live thumbnail previews directly into an `inkImage` widget — no C++ plugin required.
 - **Persistent Progression & Facts (`Data/AccountState.reds`)**: Uses a `ScriptableSystem` with `persistent` fields so your subscribers, post history, uploaded screenshot hashes, upload streak, rank tier, defeated rivals, word-of-mouth shift subs, and unclaimed eddies save with your playthrough. First-time uploads award a **+€$150 Original Bonus** and build an **Original Upload Streak** (up to +25%), while payouts and tips scale with V's Street Cred and Creator Rank. Also syncs `QuestsSystem` facts (`ocs_rank`, `ocs_subscribers`, `ocs_leaderboard_pos`, `ocs_original_uploads`) for cross-mod integration.
