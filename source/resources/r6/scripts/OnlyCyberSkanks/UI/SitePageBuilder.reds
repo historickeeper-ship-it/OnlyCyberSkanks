@@ -8,7 +8,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
     private let m_root: wref<inkCompoundWidget>;
     private let m_gallery: ref<PhotoGalleryBridge>;
 
-    // Screen & tab state (0 = Upload, 1 = Gallery, 2 = Contact, 3 = Ranks, 4 = Income)
+    // Screen & tab state (0 = Upload, 1 = Gallery, 2 = Contact, 3 = Ranks, 4 = Income, 5 = Requests)
     private let m_isLoggedIn: Bool;
     private let m_activeTab: Int32;
     private let m_passwordEntered: Bool;
@@ -18,11 +18,13 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
 
     // Upload page state (only un-uploaded captures)
     private let m_uploadIndex: Int32;
+    private let m_uploadIsNSFW: Bool;
     private let m_lastUploadPreviewHash: Uint32;
     private let m_hasLoadedUploadPreview: Bool;
 
     // Gallery page state (only published / uploaded captures)
     private let m_publishedIndex: Int32;
+    private let m_galleryFilter: Int32;
     private let m_lastPublishedPreviewHash: Uint32;
     private let m_hasLoadedPublishedPreview: Bool;
     private let m_photoBrightnessLevel: Int32;
@@ -45,6 +47,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
     private let m_contactPage: wref<inkVerticalPanel>;
     private let m_ranksPage: wref<inkVerticalPanel>;
     private let m_incomePage: wref<inkVerticalPanel>;
+    private let m_whaleRequestPage: wref<inkVerticalPanel>;
 
     // Tab button backgrounds & Contact badge label
     private let m_tabUploadBg: wref<inkRectangle>;
@@ -53,6 +56,11 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
     private let m_tabContactLabel: wref<inkText>;
     private let m_tabRanksBg: wref<inkRectangle>;
     private let m_tabIncomeBg: wref<inkRectangle>;
+    private let m_tabWhaleRequestsBg: wref<inkRectangle>;
+    private let m_whaleRequestActiveText: wref<inkText>;
+    private let m_whaleRequestHistoryHeader: wref<inkText>;
+    private let m_whaleRequestHistoryContainer: wref<inkVerticalPanel>;
+    private let m_whaleRequestUploadBtn: wref<inkCanvas>;
 
     // Login screen widgets
     private let m_loginSubtitleText: wref<inkText>;
@@ -76,11 +84,20 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
     private let m_uploadBadgeText: wref<inkText>;
     private let m_uploadCaptionText: wref<inkText>;
     private let m_uploadCollabText: wref<inkText>;
+    private let m_uploadWhaleReqText: wref<inkText>;
+    private let m_uploadFeedBtnBg: wref<inkRectangle>;
+    private let m_uploadFeedBtnLabel: wref<inkText>;
     private let m_uploadBrightnessLabel: wref<inkText>;
     private let m_promoStatusText: wref<inkText>;
     private let m_statusText: wref<inkText>;
 
     // Gallery page widgets (published portfolio only)
+    private let m_galFilterAllBg: wref<inkRectangle>;
+    private let m_galFilterAllLabel: wref<inkText>;
+    private let m_galFilterSfwBg: wref<inkRectangle>;
+    private let m_galFilterSfwLabel: wref<inkText>;
+    private let m_galFilterNsfwBg: wref<inkRectangle>;
+    private let m_galFilterNsfwLabel: wref<inkText>;
     private let m_publishedPreviewImage: wref<inkImage>;
     private let m_publishedPreviewPlaceholder: wref<inkText>;
     private let m_publishedCounterText: wref<inkText>;
@@ -156,9 +173,11 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         this.m_lastLoginPreviewHash = 0u;
         this.m_hasLoadedLoginPreview = false;
         this.m_uploadIndex = 0;
+        this.m_uploadIsNSFW = false;
         this.m_lastUploadPreviewHash = 0u;
         this.m_hasLoadedUploadPreview = false;
         this.m_publishedIndex = 0;
+        this.m_galleryFilter = 0;
         this.m_lastPublishedPreviewHash = 0u;
         this.m_hasLoadedPublishedPreview = false;
         this.m_photoBrightnessLevel = 0;
@@ -271,7 +290,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         accountHolder.Reparent(brandCol);
         this.m_accountHolderText = accountHolder;
 
-        // Navigation Buttons Row: UPLOAD | GALLERY | CONTACT | RANKS | INCOME | LOG OUT
+        // Navigation Buttons Row: UPLOAD | GALLERY | CONTACT | RANKS | INCOME | REQUESTS | LOG OUT
         let navTabs = new inkHorizontalPanel();
         navTabs.SetMargin(new inkMargin(10.0, 10.0, 0.0, 0.0));
         navTabs.SetChildMargin(new inkMargin(0.0, 0.0, 10.0, 0.0));
@@ -298,6 +317,10 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         this.m_tabIncomeBg = incomeTab.GetWidget(n"Bg") as inkRectangle;
         incomeTab.Reparent(navTabs);
 
+        let whaleRequestsTab = this.CreateTabButton("REQUESTS", n"OnTabWhaleRequests", 185.0);
+        this.m_tabWhaleRequestsBg = whaleRequestsTab.GetWidget(n"Bg") as inkRectangle;
+        whaleRequestsTab.Reparent(navTabs);
+
         let logoutBtn = this.CreateButton("LOG OUT", n"OnLogout", new HDRColor(0.24, 0.20, 0.36, 1.0), 165.0);
         logoutBtn.Reparent(navTabs);
 
@@ -316,12 +339,13 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         mainStage.SetName(n"MainStage");
         mainStage.Reparent(contentRow);
 
-        // Build the 5 Tab Pages inside MainStage
+        // Build the 6 Tab Pages inside MainStage
         this.BuildUploadPage(mainStage);
         this.BuildGalleryPage(mainStage);
         this.BuildContactPage(mainStage);
         this.BuildRanksPage(mainStage);
         this.BuildIncomePage(mainStage);
+        this.BuildWhaleRequestsPage(mainStage);
 
         // Build Persistent Right-Hand Creator Sidebar (sized to sit strictly inside Keystone borders)
         this.BuildCreatorSidebar(contentRow);
@@ -573,6 +597,24 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         return true;
     }
 
+    protected cb func OnTabWhaleRequests(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_activeTab = 5;
+            this.RefreshUI();
+        }
+        return true;
+    }
+
+    protected cb func OnWhaleRequestGoToUpload(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_activeTab = 0;
+            this.m_hasLoadedUploadPreview = false;
+            this.m_lastUploadPreviewHash = 0u;
+            this.RefreshUI();
+        }
+        return true;
+    }
+
     protected cb func OnGalleryReady(widget: wref<inkWidget>) -> Bool {
         let count = IsDefined(this.m_gallery) ? this.m_gallery.GetShotCount() : 0;
         let sys = OnlyCyberSkanksSystem.GetInstance(this.m_game);
@@ -652,6 +694,9 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         if IsDefined(this.m_incomePage) {
             this.m_incomePage.SetVisible(this.m_activeTab == 4);
         }
+        if IsDefined(this.m_whaleRequestPage) {
+            this.m_whaleRequestPage.SetVisible(this.m_activeTab == 5);
+        }
         // Hide the right-hand Creator Sidebar on GALLERY so photos can fill the full Cinema Split view
         if IsDefined(this.m_sidebarFrame) {
             this.m_sidebarFrame.SetVisible(this.m_activeTab != 1);
@@ -682,6 +727,9 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         }
         if IsDefined(this.m_tabIncomeBg) {
             this.m_tabIncomeBg.SetTintColor(this.m_activeTab == 4 ? new HDRColor(0.06, 0.46, 0.30, 1.0) : inactiveTint);
+        }
+        if IsDefined(this.m_tabWhaleRequestsBg) {
+            this.m_tabWhaleRequestsBg.SetTintColor(this.m_activeTab == 5 ? new HDRColor(0.62, 0.40, 0.08, 1.0) : inactiveTint);
         }
 
         // Shared header stats
@@ -718,6 +766,8 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             this.RefreshRanksPage(sys);
         } else if this.m_activeTab == 4 {
             this.RefreshIncomePage(sys);
+        } else if this.m_activeTab == 5 {
+            this.RefreshWhaleRequestsPage(sys);
         }
 
         this.RefreshCreatorSidebar(sys);
@@ -1235,6 +1285,12 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         collabBanner.Reparent(page);
         this.m_uploadCollabText = collabBanner;
 
+        let whaleReqBanner = this.CreateText("", 25, new HDRColor(1.0, 0.85, 0.28, 1.0));
+        whaleReqBanner.SetWrapping(true, 1650.0);
+        whaleReqBanner.SetVisible(false);
+        whaleReqBanner.Reparent(page);
+        this.m_uploadWhaleReqText = whaleReqBanner;
+
         let browserRow = new inkHorizontalPanel();
         browserRow.SetName(n"UploadBrowserRow");
         browserRow.SetChildMargin(new inkMargin(0.0, 0.0, 28.0, 0.0));
@@ -1328,16 +1384,21 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         captionBtn.Reparent(navRow);
 
         let actionsRow = new inkHorizontalPanel();
-        actionsRow.SetChildMargin(new inkMargin(0.0, 0.0, 12.0, 0.0));
+        actionsRow.SetChildMargin(new inkMargin(0.0, 0.0, 10.0, 0.0));
         actionsRow.Reparent(detailsCol);
 
-        let uploadBtn = this.CreateButton("UPLOAD PHOTO", n"OnUploadPhoto", new HDRColor(0.62, 0.08, 0.36, 1.0), 280.0);
+        let uploadBtn = this.CreateButton("UPLOAD PHOTO", n"OnUploadPhoto", new HDRColor(0.62, 0.08, 0.36, 1.0), 235.0);
         uploadBtn.Reparent(actionsRow);
 
-        let viewGalleryBtn = this.CreateButton("VIEW GALLERY", n"OnTabGallery", new HDRColor(0.16, 0.30, 0.48, 1.0), 245.0);
+        let feedToggleBtn = this.CreateTabButton("FEED: SFW", n"OnToggleUploadFeed", 195.0);
+        this.m_uploadFeedBtnBg = feedToggleBtn.GetWidget(n"Bg") as inkRectangle;
+        this.m_uploadFeedBtnLabel = feedToggleBtn.GetWidget(n"Label") as inkText;
+        feedToggleBtn.Reparent(actionsRow);
+
+        let viewGalleryBtn = this.CreateButton("GALLERY", n"OnTabGallery", new HDRColor(0.16, 0.30, 0.48, 1.0), 165.0);
         viewGalleryBtn.Reparent(actionsRow);
 
-        let uploadBrightBtn = this.CreateButton("BRIGHT: 100%", n"OnCycleBrightness", new HDRColor(0.38, 0.28, 0.08, 1.0), 245.0);
+        let uploadBrightBtn = this.CreateButton("BRIGHT: 100%", n"OnCycleBrightness", new HDRColor(0.38, 0.28, 0.08, 1.0), 205.0);
         this.m_uploadBrightnessLabel = uploadBrightBtn.GetWidget(n"Label") as inkText;
         uploadBrightBtn.Reparent(actionsRow);
 
@@ -1452,10 +1513,26 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             let unused = this.CollectUnusedShots(sys);
             if this.m_uploadIndex >= 0 && this.m_uploadIndex < ArraySize(unused) {
                 let shot = unused[this.m_uploadIndex];
+                shot.isNSFW = this.m_uploadIsNSFW;
                 shot.vibeIndex = (shot.vibeIndex + 1) % CommentPool.GetVibeCount();
-                shot.caption = CommentPool.GetVibeCaption(shot.vibeIndex, this.m_uploadIndex);
+                shot.caption = CommentPool.GetVibeCaptionForFeed(shot.vibeIndex, shot.isNSFW, this.m_uploadIndex + RandRange(1, 50));
                 this.RefreshUI();
             }
+        }
+        return true;
+    }
+
+    protected cb func OnToggleUploadFeed(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_uploadIsNSFW = !this.m_uploadIsNSFW;
+            let sys = OnlyCyberSkanksSystem.GetInstance(this.m_game);
+            let unused = this.CollectUnusedShots(sys);
+            if this.m_uploadIndex >= 0 && this.m_uploadIndex < ArraySize(unused) {
+                let shot = unused[this.m_uploadIndex];
+                shot.isNSFW = this.m_uploadIsNSFW;
+                shot.caption = CommentPool.GetVibeCaptionForFeed(shot.vibeIndex, shot.isNSFW, shot.screenshotIndex + RandRange(1, 50));
+            }
+            this.RefreshUI();
         }
         return true;
     }
@@ -1481,6 +1558,10 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             }
 
             let shot = unused[this.m_uploadIndex];
+            if NotEquals(shot.isNSFW, this.m_uploadIsNSFW) {
+                shot.isNSFW = this.m_uploadIsNSFW;
+                shot.caption = CommentPool.GetVibeCaptionForFeed(shot.vibeIndex, shot.isNSFW, shot.screenshotIndex);
+            }
             let post = sys.UploadPhotoModeShot(shot);
 
             // Invalidate cached unused/published lists and force preview reload
@@ -1489,6 +1570,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             this.m_lastUploadPreviewHash = 0u;
             this.m_hasLoadedPublishedPreview = false;
             this.m_lastPublishedPreviewHash = 0u;
+            this.m_galleryFilter = 0;
 
             // Point Gallery directly at the newly published photo
             let publishedAfter = this.CollectPublishedShots(sys);
@@ -1583,6 +1665,31 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             }
         }
 
+        if IsDefined(this.m_uploadWhaleReqText) {
+            let whaleReq: WhaleSpicyRequest;
+            if sys.GetActiveWhaleSpicyRequest(whaleReq) {
+                let wVibe = CommentPool.GetVibeName(whaleReq.requiredVibeIndex);
+                let wCash = OCSSettings.ScaleEddies(this.m_game, whaleReq.bonusEddies);
+                this.m_uploadWhaleReqText.SetVisible(true);
+                this.m_uploadWhaleReqText.SetText(
+                    s"WHALE SPICY DM from @\(whaleReq.whaleHandle): \"\(whaleReq.dmPrompt)\"  ->  Set [FEED: NSFW] + Vibe [\(wVibe)] for +€$\(wCash)!"
+                );
+            } else {
+                this.m_uploadWhaleReqText.SetVisible(false);
+            }
+        }
+
+        if IsDefined(this.m_uploadFeedBtnBg) {
+            this.m_uploadFeedBtnBg.SetTintColor(
+                this.m_uploadIsNSFW
+                    ? new HDRColor(0.72, 0.10, 0.42, 1.0)
+                    : new HDRColor(0.10, 0.44, 0.56, 1.0)
+            );
+        }
+        if IsDefined(this.m_uploadFeedBtnLabel) {
+            this.m_uploadFeedBtnLabel.SetText(this.m_uploadIsNSFW ? "FEED: NSFW" : "FEED: SFW");
+        }
+
         if IsDefined(this.m_promoStatusText) {
             let subActive = sys.HasPromoSubBoost();
             let whaleActive = sys.HasPromoWhaleBoost();
@@ -1668,6 +1775,11 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         if !IsDefined(shot) {
             return;
         }
+        // Automatically sync the focused photo's feed mode & swap its vibe caption to match SFW/NSFW
+        if NotEquals(shot.isNSFW, this.m_uploadIsNSFW) {
+            shot.isNSFW = this.m_uploadIsNSFW;
+            shot.caption = CommentPool.GetVibeCaptionForFeed(shot.vibeIndex, shot.isNSFW, shot.screenshotIndex);
+        }
 
         if IsDefined(this.m_uploadPreviewPlaceholder) {
             this.m_uploadPreviewPlaceholder.SetVisible(false);
@@ -1689,12 +1801,123 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         }
 
         if IsDefined(this.m_uploadBadgeText) {
-            this.m_uploadBadgeText.SetTintColor(new HDRColor(0.30, 0.98, 0.65, 1.0));
-            this.m_uploadBadgeText.SetText(s"[UNUSED ORIGINAL]  Base: €$\(shot.basePayout) + €$150 Original Bonus");
+            if this.m_uploadIsNSFW {
+                this.m_uploadBadgeText.SetTintColor(new HDRColor(1.0, 0.34, 0.72, 1.0));
+                this.m_uploadBadgeText.SetText("[NSFW VIP VAULT]  +45% Cash & Whale Tips  |  -35% Subs");
+            } else {
+                this.m_uploadBadgeText.SetTintColor(new HDRColor(0.35, 0.94, 1.0, 1.0));
+                this.m_uploadBadgeText.SetText("[SFW PUBLIC FEED]  +40% Subs (Viral Growth)  |  -35% Cash");
+            }
         }
 
         if IsDefined(this.m_uploadCaptionText) {
             this.m_uploadCaptionText.SetText(s"Vibe [\(CommentPool.GetVibeName(shot.vibeIndex))]: \"\(shot.caption)\"");
+        }
+    }
+
+    private func BuildWhaleRequestsPage(parent: ref<inkVerticalPanel>) -> Void {
+        let page = new inkVerticalPanel();
+        page.SetName(n"WhaleRequestPage");
+        page.SetChildMargin(new inkMargin(0.0, 0.0, 0.0, 18.0));
+        page.SetVisible(false);
+        page.Reparent(parent);
+        this.m_whaleRequestPage = page;
+
+        let header = this.CreateText("WHALE SPICY REQUESTS", 38, new HDRColor(1.0, 0.85, 0.28, 1.0));
+        header.Reparent(page);
+
+        let intro = this.CreateText(
+            "View active whale requests and keep a record of the ones you fulfill. Complete an active request with an original NSFW upload using its requested vibe.",
+            27,
+            new HDRColor(0.88, 0.91, 0.98, 1.0)
+        );
+        intro.SetWrapping(true, 1820.0);
+        intro.Reparent(page);
+
+        let activeHeader = this.CreateText("ACTIVE REQUEST", 32, new HDRColor(1.0, 0.35, 0.72, 1.0));
+        activeHeader.SetMargin(new inkMargin(0.0, 10.0, 0.0, 0.0));
+        activeHeader.Reparent(page);
+
+        let activeText = this.CreateText("", 28, new HDRColor(1.0, 0.90, 0.48, 1.0));
+        activeText.SetWrapping(true, 1820.0);
+        activeText.Reparent(page);
+        this.m_whaleRequestActiveText = activeText;
+
+        let uploadBtn = this.CreateButton(
+            "GO TO UPLOAD",
+            n"OnWhaleRequestGoToUpload",
+            new HDRColor(0.54, 0.10, 0.36, 1.0),
+            250.0
+        );
+        uploadBtn.SetVisible(false);
+        uploadBtn.Reparent(page);
+        this.m_whaleRequestUploadBtn = uploadBtn;
+
+        let historyHeader = this.CreateText("", 32, new HDRColor(0.40, 0.95, 1.0, 1.0));
+        historyHeader.SetMargin(new inkMargin(0.0, 20.0, 0.0, 0.0));
+        historyHeader.Reparent(page);
+        this.m_whaleRequestHistoryHeader = historyHeader;
+
+        let historyContainer = new inkVerticalPanel();
+        historyContainer.SetChildMargin(new inkMargin(0.0, 0.0, 0.0, 10.0));
+        historyContainer.Reparent(page);
+        this.m_whaleRequestHistoryContainer = historyContainer;
+    }
+
+    private func RefreshWhaleRequestsPage(sys: ref<OnlyCyberSkanksSystem>) -> Void {
+        let activeReq: WhaleSpicyRequest;
+        let hasActiveRequest = sys.GetActiveWhaleSpicyRequest(activeReq);
+        if IsDefined(this.m_whaleRequestActiveText) {
+            if hasActiveRequest {
+                let vibe = CommentPool.GetVibeName(activeReq.requiredVibeIndex);
+                let reward = OCSSettings.ScaleEddies(this.m_game, activeReq.bonusEddies);
+                this.m_whaleRequestActiveText.SetText(
+                    s"@\(activeReq.whaleHandle) — \"\(activeReq.dmPrompt)\"  REQUIREMENT: FEED NSFW + [\(vibe)]  |  BONUS: +€$\(reward)"
+                );
+            } else {
+                this.m_whaleRequestActiveText.SetText(
+                    "No active whale request. Keep publishing original photos to attract a new request."
+                );
+            }
+        }
+        if IsDefined(this.m_whaleRequestUploadBtn) {
+            this.m_whaleRequestUploadBtn.SetVisible(hasActiveRequest);
+        }
+
+        let historyCount = sys.GetWhaleSpicyRequestHistoryCount();
+        if IsDefined(this.m_whaleRequestHistoryHeader) {
+            this.m_whaleRequestHistoryHeader.SetText(
+                s"COMPLETED REQUESTS — \(historyCount) RECORDED / \(sys.GetCompletedWhaleRequestsCount()) LIFETIME"
+            );
+        }
+        if IsDefined(this.m_whaleRequestHistoryContainer) {
+            this.m_whaleRequestHistoryContainer.RemoveAllChildren();
+            let index: Int32 = historyCount - 1;
+            while index >= 0 {
+                let completedReq: WhaleSpicyRequest;
+                let payout: Int32 = 0;
+                let postId: Int32 = 0;
+                if sys.GetCompletedWhaleSpicyRequest(index, completedReq, payout, postId) {
+                    let vibe = CommentPool.GetVibeName(completedReq.requiredVibeIndex);
+                    let entry = this.CreateText(
+                        s"POST #\(postId)  |  @\(completedReq.whaleHandle)  |  \(vibe)  |  PAID +€$\(payout)",
+                        27,
+                        new HDRColor(0.88, 0.91, 0.98, 1.0)
+                    );
+                    entry.SetWrapping(true, 1820.0);
+                    entry.Reparent(this.m_whaleRequestHistoryContainer);
+                }
+                index -= 1;
+            }
+
+            if historyCount == 0 {
+                let emptyText = this.CreateText(
+                    "No detailed request history yet. New completed requests will be saved here.",
+                    26,
+                    new HDRColor(0.72, 0.76, 0.86, 1.0)
+                );
+                emptyText.Reparent(this.m_whaleRequestHistoryContainer);
+            }
         }
     }
 
@@ -1783,6 +2006,29 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         infoCol.SetChildMargin(new inkMargin(0.0, 0.0, 0.0, 14.0));
         infoCol.Reparent(drawerInner);
 
+        // Feed Area Filter Row: ALL | SFW | NSFW
+        let filterRow = new inkHorizontalPanel();
+        filterRow.SetChildMargin(new inkMargin(0.0, 0.0, 12.0, 0.0));
+        filterRow.Reparent(infoCol);
+
+        let fAllBtn = this.CreateTabButton("ALL", n"OnGalleryFilterAll", 252.0);
+        fAllBtn.SetSize(new Vector2(252.0, 50.0));
+        this.m_galFilterAllBg = fAllBtn.GetWidget(n"Bg") as inkRectangle;
+        this.m_galFilterAllLabel = fAllBtn.GetWidget(n"Label") as inkText;
+        fAllBtn.Reparent(filterRow);
+
+        let fSfwBtn = this.CreateTabButton("SFW", n"OnGalleryFilterSFW", 252.0);
+        fSfwBtn.SetSize(new Vector2(252.0, 50.0));
+        this.m_galFilterSfwBg = fSfwBtn.GetWidget(n"Bg") as inkRectangle;
+        this.m_galFilterSfwLabel = fSfwBtn.GetWidget(n"Label") as inkText;
+        fSfwBtn.Reparent(filterRow);
+
+        let fNsfwBtn = this.CreateTabButton("NSFW", n"OnGalleryFilterNSFW", 252.0);
+        fNsfwBtn.SetSize(new Vector2(252.0, 50.0));
+        this.m_galFilterNsfwBg = fNsfwBtn.GetWidget(n"Bg") as inkRectangle;
+        this.m_galFilterNsfwLabel = fNsfwBtn.GetWidget(n"Label") as inkText;
+        fNsfwBtn.Reparent(filterRow);
+
         // Navigation & Action controls at the top of the right drawer
         let navRow = new inkHorizontalPanel();
         navRow.SetChildMargin(new inkMargin(0.0, 0.0, 14.0, 0.0));
@@ -1795,19 +2041,22 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         nextPubBtn.Reparent(navRow);
 
         let utilRow = new inkHorizontalPanel();
-        utilRow.SetChildMargin(new inkMargin(0.0, 0.0, 12.0, 0.0));
+        utilRow.SetChildMargin(new inkMargin(0.0, 0.0, 10.0, 0.0));
         utilRow.Reparent(infoCol);
 
-        let setAvatarBtn = this.CreateButton("SET AVATAR", n"OnSetPublishedAvatar", new HDRColor(0.36, 0.14, 0.54, 1.0), 252.0);
+        let setAvatarBtn = this.CreateButton("AVATAR", n"OnSetPublishedAvatar", new HDRColor(0.36, 0.14, 0.54, 1.0), 182.0);
         setAvatarBtn.Reparent(utilRow);
 
-        let brightBtn = this.CreateButton("BRIGHT: 100%", n"OnCycleBrightness", new HDRColor(0.38, 0.28, 0.08, 1.0), 252.0);
+        let brightBtn = this.CreateButton("BRIGHT: 100%", n"OnCycleBrightness", new HDRColor(0.38, 0.28, 0.08, 1.0), 210.0);
         this.m_galleryBrightnessLabel = brightBtn.GetWidget(n"Label") as inkText;
         brightBtn.Reparent(utilRow);
 
-        let replyBtn = this.CreateButton("REPLY FANS", n"OnReplyToFans", new HDRColor(0.62, 0.08, 0.36, 1.0), 252.0);
+        let replyBtn = this.CreateButton("REPLY FANS", n"OnReplyToFans", new HDRColor(0.62, 0.08, 0.36, 1.0), 192.0);
         this.m_galleryReplyLabel = replyBtn.GetWidget(n"Label") as inkText;
         replyBtn.Reparent(utilRow);
+
+        let removeBtn = this.CreateButton("REMOVE", n"OnRemovePublishedPhoto", new HDRColor(0.50, 0.12, 0.16, 1.0), 166.0);
+        removeBtn.Reparent(utilRow);
 
         let counterText = this.CreateText("Photo 0 / 0  (Scroll wheel or < / >)", 26, new HDRColor(0.84, 0.92, 1.0, 1.0));
         counterText.SetWrapping(true, 780.0);
@@ -1852,7 +2101,50 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
 
     private func CollectPublishedShots(sys: ref<OnlyCyberSkanksSystem>) -> array<ref<PhotoModeShot>> {
         this.EnsureShotListsCached(sys);
-        return this.m_cachedPublished;
+        if this.m_galleryFilter == 0 || !IsDefined(sys) {
+            return this.m_cachedPublished;
+        }
+        let filtered: array<ref<PhotoModeShot>>;
+        let wantNSFW = this.m_galleryFilter == 2;
+        for shot in this.m_cachedPublished {
+            if IsDefined(shot) && Equals(sys.IsPhotoNSFW(shot.pathHash), wantNSFW) {
+                ArrayPush(filtered, shot);
+            }
+        }
+        return filtered;
+    }
+
+    protected cb func OnGalleryFilterAll(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_galleryFilter = 0;
+            this.m_publishedIndex = 0;
+            this.m_hasLoadedPublishedPreview = false;
+            this.m_lastPublishedPreviewHash = 0u;
+            this.RefreshUI();
+        }
+        return true;
+    }
+
+    protected cb func OnGalleryFilterSFW(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_galleryFilter = 1;
+            this.m_publishedIndex = 0;
+            this.m_hasLoadedPublishedPreview = false;
+            this.m_lastPublishedPreviewHash = 0u;
+            this.RefreshUI();
+        }
+        return true;
+    }
+
+    protected cb func OnGalleryFilterNSFW(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            this.m_galleryFilter = 2;
+            this.m_publishedIndex = 0;
+            this.m_hasLoadedPublishedPreview = false;
+            this.m_lastPublishedPreviewHash = 0u;
+            this.RefreshUI();
+        }
+        return true;
     }
 
     protected cb func OnGalleryScroll(evt: ref<inkPointerEvent>) -> Bool {
@@ -2002,7 +2294,59 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
         return true;
     }
 
+    protected cb func OnRemovePublishedPhoto(evt: ref<inkPointerEvent>) -> Bool {
+        if evt.IsAction(n"click") {
+            let sys = OnlyCyberSkanksSystem.GetInstance(this.m_game);
+            if !IsDefined(sys) {
+                return true;
+            }
+            let published = this.CollectPublishedShots(sys);
+            if this.m_publishedIndex >= 0 && this.m_publishedIndex < ArraySize(published) {
+                let shot = published[this.m_publishedIndex];
+                if IsDefined(shot) && sys.RemovePublishedPhoto(shot.pathHash) {
+                    this.m_shotListsDirty = true;
+                    this.m_hasLoadedPublishedPreview = false;
+                    this.m_lastPublishedPreviewHash = 0u;
+                    this.m_hasLoadedUploadPreview = false;
+                    this.m_lastUploadPreviewHash = 0u;
+                    if this.m_publishedIndex > 0 {
+                        this.m_publishedIndex -= 1;
+                    }
+                    if IsDefined(this.m_galleryStatusText) {
+                        this.m_galleryStatusText.SetTintColor(new HDRColor(1.0, 0.72, 0.30, 1.0));
+                        this.m_galleryStatusText.SetText(s"Removed '\(shot.displayTitle)' from Gallery — returned to the UPLOAD tab!");
+                    }
+                    this.RefreshUI();
+                }
+            }
+        }
+        return true;
+    }
+
     private func RefreshGalleryPage(sys: ref<OnlyCyberSkanksSystem>) -> Void {
+        let sfwCount = sys.GetSFWUploadCount();
+        let nsfwCount = sys.GetNSFWUploadCount();
+        let allCount = sfwCount + nsfwCount;
+        let idleTint = new HDRColor(0.18, 0.18, 0.28, 1.0);
+        if IsDefined(this.m_galFilterAllBg) {
+            this.m_galFilterAllBg.SetTintColor(this.m_galleryFilter == 0 ? new HDRColor(0.36, 0.26, 0.56, 1.0) : idleTint);
+        }
+        if IsDefined(this.m_galFilterAllLabel) {
+            this.m_galFilterAllLabel.SetText(s"ALL (\(allCount))");
+        }
+        if IsDefined(this.m_galFilterSfwBg) {
+            this.m_galFilterSfwBg.SetTintColor(this.m_galleryFilter == 1 ? new HDRColor(0.10, 0.44, 0.56, 1.0) : idleTint);
+        }
+        if IsDefined(this.m_galFilterSfwLabel) {
+            this.m_galFilterSfwLabel.SetText(s"SFW (\(sfwCount))");
+        }
+        if IsDefined(this.m_galFilterNsfwBg) {
+            this.m_galFilterNsfwBg.SetTintColor(this.m_galleryFilter == 2 ? new HDRColor(0.72, 0.10, 0.42, 1.0) : idleTint);
+        }
+        if IsDefined(this.m_galFilterNsfwLabel) {
+            this.m_galFilterNsfwLabel.SetText(s"NSFW (\(nsfwCount))");
+        }
+
         let published = this.CollectPublishedShots(sys);
         let count = ArraySize(published);
 
@@ -2081,10 +2425,12 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
 
         let post: UploadedPost;
         let hasSessionPost = sys.FindPostByPhotoHash(shot.pathHash, post);
+        let isPostNSFW = sys.IsPhotoNSFW(shot.pathHash);
+        let feedTag = isPostNSFW ? "[NSFW VAULT]" : "[SFW FEED]";
         if hasSessionPost {
             if IsDefined(this.m_publishedMetaText) {
-                this.m_publishedMetaText.SetTintColor(new HDRColor(0.30, 0.98, 0.65, 1.0));
-                this.m_publishedMetaText.SetText(s"Post #\(post.id)  |  Likes: \(post.likes)  |  Earned €$\(post.earnings)");
+                this.m_publishedMetaText.SetTintColor(isPostNSFW ? new HDRColor(1.0, 0.34, 0.72, 1.0) : new HDRColor(0.30, 0.98, 0.65, 1.0));
+                this.m_publishedMetaText.SetText(s"\(feedTag)  Post #\(post.id)  |  Likes: \(post.likes)  |  Earned €$\(post.earnings)");
             }
             if IsDefined(this.m_publishedCaptionText) {
                 this.m_publishedCaptionText.SetText(s"\"\(post.caption)\"");
@@ -3078,6 +3424,7 @@ public class OnlyCyberSkanksPageController extends inkLogicController {
             this.AddIncomeLine(this.m_incomeOCSContainer, s"Original Streak:       \(sys.GetUploadStreak())x  (+\(sys.GetStreakBonusPct())% Bonus)", new HDRColor(1.0, 0.88, 0.35, 1.0));
             this.AddIncomeLine(this.m_incomeOCSContainer, s"Tip Chance Bonus:      +\(rank.tipChanceBonus)% from Rank", new HDRColor(0.40, 0.95, 1.0, 1.0));
             this.AddIncomeLine(this.m_incomeOCSContainer, s"Rival Collabs Done:    \(sys.GetCompletedCollabsCount()) / 5", new HDRColor(1.0, 0.35, 0.78, 1.0));
+            this.AddIncomeLine(this.m_incomeOCSContainer, s"SFW / NSFW Drops:      \(sys.GetSFWUploadCount()) SFW / \(sys.GetNSFWUploadCount()) NSFW  (\(sys.GetCompletedWhaleRequestsCount()) Whale Requests)", new HDRColor(1.0, 0.88, 0.35, 1.0));
         }
 
         if IsDefined(this.m_incomeNAContainer) {

@@ -20,7 +20,9 @@ Works great [b]100% standalone[/b], and unlocks deep, automatic cross-mod synerg
 
 [list]
 [*][b][color=#ffd94a]Real Photo Mode Uploads & Cinema Gallery[/color][/b]
-Browse only your un-uploaded Photo Mode captures on the [b]UPLOAD[/b] tab with live previews, brightness controls, and rerollable Night City vibes & captions. Published shots move to your [b]GALLERY[/b] tab in a widescreen Cinema Split view with fan comments, tips, portfolio highlights, a [b]SET AVATAR[/b] toggle, and a one-time [b]Creator Reply[/b] per photo for bonus tips and subs.
+Browse only your un-uploaded Photo Mode captures on the [b]UPLOAD[/b] tab with live previews, brightness controls, and rerollable Night City vibes & captions. Published shots move to your [b]GALLERY[/b] tab in a widescreen Cinema Split view with fan comments, tips, portfolio highlights, a [b]SET AVATAR[/b] toggle, and a one-time [b]Creator Reply[/b] per photo for bonus tips and subs. Removing a tracked photo subtracts subscribers credited to its upload and creator reply; older saves have no per-photo subscriber history to backfill.
+[*][b][color=#ffd94a]Whale Spicy Requests & Persistent History[/color][/b]
+Handle active whale requests from the dedicated [b]REQUESTS[/b] tab: view the requested NSFW feed, vibe, and reward, then jump to [b]UPLOAD[/b] to fulfill it. Completed requests are saved with the whale's handle, requested vibe, post number, and actual payout.
 [*][b][color=#ffd94a]10-Tier Creator Progression & Live Leaderboard[/color][/b]
 Climb from [b]Rank 1: Street Amateur[/b] all the way to [b]Rank 10: Top 0.1% Legend[/b] with scaling payout multipliers (up to 2x), tip bonuses, milestone eddie rewards, and a paginated dark-glass [b]Creator Ranks & Perks Roadmap[/b]. Compete against [b]12 live Night City rivals[/b] who actively gain subscribers over in-game time — overtake them for cash bounties and unlock [b]5 Rival Collab DMs[/b].
 [*][b][color=#ffd94a]Daily Goals, Upload Streaks & Promo Boosters[/color][/b]

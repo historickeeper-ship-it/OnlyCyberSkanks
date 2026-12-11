@@ -12,8 +12,17 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
     private persistent let m_uploadedPostIds: array<Int32>;
     private persistent let m_uploadedLikes: array<Int32>;
     private persistent let m_uploadedEarnings: array<Int32>;
+    private persistent let m_uploadedSubs: array<Int32>;
     private persistent let m_uploadedVibeIds: array<Int32>;
     private persistent let m_uploadedBrightness: array<Int32>;
+    private persistent let m_uploadedNsfwFlags: array<Int32>;
+    private persistent let m_activeWhaleReqId: Int32;
+    private persistent let m_whaleReqSeq: Int32;
+    private persistent let m_completedWhaleReqs: Int32;
+    private persistent let m_completedWhaleReqIds: array<Int32>;
+    private persistent let m_completedWhaleReqRanks: array<Int32>;
+    private persistent let m_completedWhaleReqPayouts: array<Int32>;
+    private persistent let m_completedWhaleReqPostIds: array<Int32>;
     private persistent let m_highestRankTier: Int32;
     private persistent let m_defeatedRivalsCount: Int32;
     private persistent let m_uploadStreak: Int32;
@@ -89,8 +98,17 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         ArrayClear(this.m_uploadedPostIds);
         ArrayClear(this.m_uploadedLikes);
         ArrayClear(this.m_uploadedEarnings);
+        ArrayClear(this.m_uploadedSubs);
         ArrayClear(this.m_uploadedVibeIds);
         ArrayClear(this.m_uploadedBrightness);
+        ArrayClear(this.m_uploadedNsfwFlags);
+        this.m_activeWhaleReqId = 0;
+        this.m_whaleReqSeq = 0;
+        this.m_completedWhaleReqs = 0;
+        ArrayClear(this.m_completedWhaleReqIds);
+        ArrayClear(this.m_completedWhaleReqRanks);
+        ArrayClear(this.m_completedWhaleReqPayouts);
+        ArrayClear(this.m_completedWhaleReqPostIds);
         this.m_highestRankTier = 1;
         this.m_defeatedRivalsCount = 0;
         this.m_uploadStreak = 0;
@@ -745,6 +763,50 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         return ArrayContains(this.m_uploadedHashes, pathHash);
     }
 
+    // Removes a published photo from the Gallery so it returns to the Upload tab to be re-uploaded.
+    public func RemovePublishedPhoto(pathHash: Uint32) -> Bool {
+        if pathHash == 0u {
+            return false;
+        }
+        let idx = ArrayFindFirst(this.m_uploadedHashes, pathHash);
+        if idx < 0 {
+            return false;
+        }
+
+        this.EnsureUploadedStatsAligned();
+        let lostSubs = this.m_uploadedSubs[idx];
+        this.m_subscribers = Max(0, this.m_subscribers - lostSubs);
+        ArrayErase(this.m_uploadedHashes, idx);
+        ArrayErase(this.m_uploadedPostIds, idx);
+        ArrayErase(this.m_uploadedLikes, idx);
+        ArrayErase(this.m_uploadedEarnings, idx);
+        ArrayErase(this.m_uploadedSubs, idx);
+        ArrayErase(this.m_uploadedVibeIds, idx);
+        ArrayErase(this.m_uploadedBrightness, idx);
+        ArrayErase(this.m_uploadedNsfwFlags, idx);
+
+        let pIdx: Int32 = ArraySize(this.m_posts) - 1;
+        while pIdx >= 0 {
+            if this.m_posts[pIdx].screenshotPathHash == pathHash {
+                ArrayErase(this.m_posts, pIdx);
+            }
+            pIdx -= 1;
+        }
+
+        let rIdx = ArrayFindFirst(this.m_repliedPhotoHashes, pathHash);
+        if rIdx >= 0 {
+            ArrayErase(this.m_repliedPhotoHashes, rIdx);
+        }
+
+        if this.m_profilePhotoHash == pathHash {
+            this.m_profilePhotoHash = 0u;
+        }
+
+        this.PushActivity(s"Removed photo from Gallery (returned to Uploads, -\(lostSubs) subs).");
+        this.SyncProgressionFacts();
+        return true;
+    }
+
     public func HasRepliedToPhoto(pathHash: Uint32) -> Bool {
         if pathHash == 0u {
             return false;
@@ -785,6 +847,11 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         gainedSubs = RandRange(3, 9) + rank.tier;
         gainedEddies = OCSSettings.ScaleEddies(this.GetGameInstance(), RandRange(25, 61) + (rank.tier * 10));
         this.m_subscribers += gainedSubs;
+        let uploadIdx = ArrayFindFirst(this.m_uploadedHashes, pathHash);
+        if uploadIdx >= 0 {
+            this.EnsureUploadedStatsAligned();
+            this.m_uploadedSubs[uploadIdx] += gainedSubs;
+        }
         this.m_pendingEddies += gainedEddies;
         this.PushActivity(s"Replied to fans (+€$\(gainedEddies) tips, +\(gainedSubs) subs)!");
         this.TryUnlockContactFromSubs();
@@ -803,12 +870,111 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         while ArraySize(this.m_uploadedEarnings) < count {
             ArrayPush(this.m_uploadedEarnings, 0);
         }
+        while ArraySize(this.m_uploadedSubs) < count {
+            ArrayPush(this.m_uploadedSubs, 0);
+        }
         while ArraySize(this.m_uploadedVibeIds) < count {
             ArrayPush(this.m_uploadedVibeIds, 0);
         }
         while ArraySize(this.m_uploadedBrightness) < count {
             ArrayPush(this.m_uploadedBrightness, 0);
         }
+        while ArraySize(this.m_uploadedNsfwFlags) < count {
+            ArrayPush(this.m_uploadedNsfwFlags, 0);
+        }
+    }
+
+    public func IsPhotoNSFW(pathHash: Uint32) -> Bool {
+        if pathHash == 0u {
+            return false;
+        }
+        let idx = ArrayFindFirst(this.m_uploadedHashes, pathHash);
+        if idx >= 0 {
+            this.EnsureUploadedStatsAligned();
+            return this.m_uploadedNsfwFlags[idx] == 1;
+        }
+        return false;
+    }
+
+    public func GetSFWUploadCount() -> Int32 {
+        this.EnsureUploadedStatsAligned();
+        let total: Int32 = 0;
+        for f in this.m_uploadedNsfwFlags {
+            if f == 0 {
+                total += 1;
+            }
+        }
+        return total;
+    }
+
+    public func GetNSFWUploadCount() -> Int32 {
+        this.EnsureUploadedStatsAligned();
+        let total: Int32 = 0;
+        for f in this.m_uploadedNsfwFlags {
+            if f == 1 {
+                total += 1;
+            }
+        }
+        return total;
+    }
+
+    public func GetActiveWhaleSpicyRequest(out req: WhaleSpicyRequest) -> Bool {
+        if this.m_activeWhaleReqId <= 0 {
+            return false;
+        }
+        let rank = this.GetCurrentRank();
+        req = CommentPool.GetWhaleSpicyRequest(this.m_activeWhaleReqId, rank.tier);
+        return true;
+    }
+
+    public func GetCompletedWhaleRequestsCount() -> Int32 {
+        return this.m_completedWhaleReqs;
+    }
+
+    public func GetWhaleSpicyRequestHistoryCount() -> Int32 {
+        return ArraySize(this.m_completedWhaleReqIds);
+    }
+
+    public func GetCompletedWhaleSpicyRequest(
+        index: Int32,
+        out req: WhaleSpicyRequest,
+        out payout: Int32,
+        out postId: Int32
+    ) -> Bool {
+        if index < 0
+            || index >= ArraySize(this.m_completedWhaleReqIds)
+            || index >= ArraySize(this.m_completedWhaleReqRanks)
+            || index >= ArraySize(this.m_completedWhaleReqPayouts)
+            || index >= ArraySize(this.m_completedWhaleReqPostIds) {
+            return false;
+        }
+
+        req = CommentPool.GetWhaleSpicyRequest(
+            this.m_completedWhaleReqIds[index],
+            this.m_completedWhaleReqRanks[index]
+        );
+        payout = this.m_completedWhaleReqPayouts[index];
+        postId = this.m_completedWhaleReqPostIds[index];
+        return true;
+    }
+
+    private func TrySpawnWhaleSpicyRequest(justPostedNSFW: Bool) -> String {
+        if this.m_activeWhaleReqId > 0 || this.GetOriginalUploadCount() < 1 {
+            return "";
+        }
+        // Whales love teasing V for spicy NSFW Vault drops after seeing SFW teasers (55%), or after NSFW drops (35%)
+        let chance = justPostedNSFW ? 35 : 55;
+        if RandRange(0, 100) >= chance {
+            return "";
+        }
+        this.m_whaleReqSeq += 1;
+        this.m_activeWhaleReqId = this.m_whaleReqSeq;
+        let rank = this.GetCurrentRank();
+        let req = CommentPool.GetWhaleSpicyRequest(this.m_activeWhaleReqId, rank.tier);
+        let reqVibe = CommentPool.GetVibeName(req.requiredVibeIndex);
+        let scaledCash = OCSSettings.ScaleEddies(this.GetGameInstance(), req.bonusEddies);
+        this.PushActivity(s"Whale Spicy DM from @\(req.whaleHandle): NSFW [\(reqVibe)] for +€$\(scaledCash)!");
+        return req.whaleHandle;
     }
 
     public func GetPhotoBrightnessLevel(pathHash: Uint32) -> Int32 {
@@ -854,7 +1020,8 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
                 archived.id = this.m_uploadedPostIds[idx];
                 archived.likes = this.m_uploadedLikes[idx];
                 archived.earnings = this.m_uploadedEarnings[idx];
-                archived.caption = CommentPool.GetVibeCaption(this.m_uploadedVibeIds[idx], idx);
+                archived.isNSFW = this.m_uploadedNsfwFlags[idx] == 1;
+                archived.caption = CommentPool.GetVibeCaptionForFeed(this.m_uploadedVibeIds[idx], archived.isNSFW, idx);
                 archived.screenshotPathHash = pathHash;
                 archived.isRealPhoto = true;
                 foundPost = archived;
@@ -908,13 +1075,14 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         this.m_promoViralBoost = false;
 
         let commentCount = RandRange(2, 5);
-        let comments = CommentPool.GenerateCommentsWithVibe(
+        let comments = CommentPool.GenerateCommentsForFeed(
             commentCount,
             streetCred,
             rankBefore.tier,
             rankBefore.tipChanceBonus,
             usedWhalePromo,
-            shot.vibeIndex
+            shot.vibeIndex,
+            shot.isNSFW
         );
 
         let tipTotal: Int32 = 0;
@@ -926,6 +1094,12 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         let viralBoost = Min(this.m_subscribers / 25, 220);
         let rankSubScale = 100 + ((rankBefore.tier - 1) * 18);
         let newSubs = ((baseNewSubs * rankSubScale) / 100) + viralBoost;
+        // SFW = Public viral teaser (+40% subs, 0.65x cash); NSFW = Paid VIP vault (0.65x subs, +45% cash)
+        if shot.isNSFW {
+            newSubs = Max(1, (newSubs * 65) / 100);
+        } else {
+            newSubs = (newSubs * 140) / 100;
+        }
         if usedSubPromo {
             newSubs = (newSubs * 150) / 100;
         }
@@ -978,7 +1152,8 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         let naSilentBonusPct = NABridge.GetSilentNACashMultiplierBonusPct(game);
         let naGlobalScalePct = NABridge.GetSilentNAGlobalPayScalePct(game);
         let totalMultiplierPct = rankBefore.payoutMultiplierPct + this.GetStreakBonusPct() + scBonusPct + bodyBonusPct + nightBonusPct + naSilentBonusPct;
-        let postEarnings = OCSSettings.ScaleEddies(game, (((rawEarnings * totalMultiplierPct) / 100) * naGlobalScalePct) / 100);
+        let feedCashPct = shot.isNSFW ? 145 : 65;
+        let postEarnings = OCSSettings.ScaleEddies(game, (((((rawEarnings * totalMultiplierPct) / 100) * naGlobalScalePct) / 100) * feedCashPct) / 100);
 
         let milestoneBanner = "";
         let milestoneBonus: Int32 = dailyBonus;
@@ -1018,6 +1193,38 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
             milestoneBanner += s"COLLAB COMPLETE w/ @\(activeCollab.handle) (+€$\(collabCash), +\(activeCollab.bonusSubs) Subs)!";
             this.PushActivity(s"Collab w/ @\(activeCollab.handle) complete! +€$\(collabCash) & +\(activeCollab.bonusSubs) subs");
             this.TryQueuePendingRivalCollab();
+        }
+
+        // Check if this NSFW upload fulfills an active Whale Spicy Request
+        let whaleReq: WhaleSpicyRequest;
+        let fulfilledWhaleNow = false;
+        let fulfilledWhaleCash: Int32 = 0;
+        if isOriginal && shot.isNSFW && this.GetActiveWhaleSpicyRequest(whaleReq) && shot.vibeIndex == whaleReq.requiredVibeIndex {
+            this.m_activeWhaleReqId = 0;
+            this.m_completedWhaleReqs += 1;
+            fulfilledWhaleNow = true;
+            fulfilledWhaleCash = OCSSettings.ScaleEddies(game, whaleReq.bonusEddies);
+            milestoneBonus += fulfilledWhaleCash;
+
+            let whaleShout: PostComment;
+            whaleShout.author = whaleReq.whaleHandle;
+            whaleShout.body = whaleReq.shoutoutComment;
+            whaleShout.tipAmount = fulfilledWhaleCash;
+            ArrayInsert(comments, 0, whaleShout);
+
+            if StrLen(milestoneBanner) > 0 {
+                milestoneBanner += "  |  ";
+            }
+            milestoneBanner += s"WHALE SPICY REQUEST FILLED by @\(whaleReq.whaleHandle) (+€$\(fulfilledWhaleCash))!";
+            this.PushActivity(s"Filled @\(whaleReq.whaleHandle)'s NSFW request (+€$\(fulfilledWhaleCash))!");
+        } else if isOriginal {
+            let newWhaleHandle = this.TrySpawnWhaleSpicyRequest(shot.isNSFW);
+            if StrLen(newWhaleHandle) > 0 {
+                if StrLen(milestoneBanner) > 0 {
+                    milestoneBanner += "  |  ";
+                }
+                milestoneBanner += s"NEW WHALE SPICY REQUEST FROM @\(newWhaleHandle)!";
+            }
         }
 
         this.SimulateRivalActivity();
@@ -1113,6 +1320,14 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         post.comments = comments;
         post.screenshotPathHash = shot.pathHash;
         post.isRealPhoto = true;
+        post.isNSFW = shot.isNSFW;
+
+        if fulfilledWhaleNow {
+            ArrayPush(this.m_completedWhaleReqIds, whaleReq.requestId);
+            ArrayPush(this.m_completedWhaleReqRanks, rankBefore.tier);
+            ArrayPush(this.m_completedWhaleReqPayouts, fulfilledWhaleCash);
+            ArrayPush(this.m_completedWhaleReqPostIds, post.id);
+        }
 
         if shot.pathHash != 0u && isOriginal {
             this.EnsureUploadedStatsAligned();
@@ -1121,8 +1336,10 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
                 this.m_uploadedPostIds[hashIdx] = post.id;
                 this.m_uploadedLikes[hashIdx] = post.likes;
                 this.m_uploadedEarnings[hashIdx] = post.earnings;
+                this.m_uploadedSubs[hashIdx] = newSubs;
                 this.m_uploadedVibeIds[hashIdx] = shot.vibeIndex;
                 this.m_uploadedBrightness[hashIdx] = Clamp(shot.brightnessLevel, 0, 3);
+                this.m_uploadedNsfwFlags[hashIdx] = shot.isNSFW ? 1 : 0;
             }
         }
 
@@ -1134,7 +1351,8 @@ public class OnlyCyberSkanksSystem extends ScriptableSystem {
         if likes > this.m_bestPostLikes {
             this.m_bestPostLikes = likes;
         }
-        this.PushActivity(s"Uploaded '\(post.photoTitle)' (+€$\(postEarnings), +\(newSubs) subs)");
+        let feedTag = shot.isNSFW ? "[NSFW]" : "[SFW]";
+        this.PushActivity(s"Uploaded \(feedTag) '\(post.photoTitle)' (+€$\(postEarnings), +\(newSubs) subs)");
 
         // Keep newest posts at the top of the feed (cap at 20 for UI performance)
         ArrayInsert(this.m_posts, 0, post);

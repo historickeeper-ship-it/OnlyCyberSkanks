@@ -8,6 +8,7 @@ public class PhotoModeShot {
     public let displayTitle: String;
     public let caption: String;
     public let vibeIndex: Int32;
+    public let isNSFW: Bool;
     public let brightnessLevel: Int32;
     public let basePayout: Int32;
     public let info: GameScreenshotInfo;
@@ -20,7 +21,8 @@ public class PhotoModeShot {
         shot.path = info.path;
         shot.creationDate = info.creationDate;
         shot.displayTitle = CommentPool.FormatPhotoTitle(info.path, index);
-        shot.caption = CommentPool.GeneratePhotoCaption(index);
+        shot.isNSFW = false;
+        shot.caption = CommentPool.GetVibeCaptionForFeed(0, false, index);
         shot.vibeIndex = 0;
         shot.brightnessLevel = 0;
         shot.basePayout = 400;
@@ -44,6 +46,16 @@ public struct UploadedPost {
     public let comments: array<PostComment>;
     public let screenshotPathHash: Uint32;
     public let isRealPhoto: Bool;
+    public let isNSFW: Bool;
+}
+
+public struct WhaleSpicyRequest {
+    public let requestId: Int32;
+    public let whaleHandle: String;
+    public let requiredVibeIndex: Int32;
+    public let bonusEddies: Int32;
+    public let dmPrompt: String;
+    public let shoutoutComment: String;
 }
 
 public class CommentPool {
@@ -130,50 +142,111 @@ public class CommentPool {
     }
 
     public static func GetVibeCaption(vibeIndex: Int32, seed: Int32) -> String {
+        return CommentPool.GetVibeCaptionForFeed(vibeIndex, false, seed);
+    }
+
+    public static func GetVibeCaptionForFeed(vibeIndex: Int32, isNSFW: Bool, seed: Int32) -> String {
         let pool: array<String>;
-        switch vibeIndex {
-            case 1:
-                pool = [
-                    "Late-night neon glow straight from Jig-Jig Street. Who's tipping first?",
-                    "Pink holograms, wet pavement, and zero regrets on Jig-Jig.",
-                    "If you're walking past Jig-Jig tonight, look up — I'm already trending.",
-                    "Neon reflections and midnight tease. Drop an eddie for the encore.",
-                    "Westbrook after hours hits different. Subs get the uncropped cut.",
-                    "Hotter than a Jig-Jig BD booth — tip jar's wide open, chooms."
-                ];
-                break;
-            case 2:
-                pool = [
-                    "Suite-level chrome and executive taste. Arasaka whales only.",
-                    "Champagne above the smog line. Show me that corporate expense account.",
-                    "Charter Hill luxury, zero compromises. High rollers to the front.",
-                    "Konpeki vibes and platinum optics — worth every quarterly bonus.",
-                    "Dressed for the boardroom, posting for the penthouse VIPs.",
-                    "Executive exclusive. If you have to ask the price, keep scrolling."
-                ];
-                break;
-            case 3:
-                pool = [
-                    "Fresh off a gig, still dangerous. Mercs tip double.",
-                    "Afterlife lights, fresh iron, and a killer angle.",
-                    "Between contracts and still looking this preem. Drinks on the fixer.",
-                    "Major leagues only — tip like you just cleared a heist.",
-                    "Survived another Watson gig, celebrated with a camera roll drop.",
-                    "Legend in the making. Afterlife regulars know where to spend their eddies."
-                ];
-                break;
-            case 4:
-                pool = [
-                    "ICE melted, optics locked on you. Jack in and stay awhile.",
-                    "Direct neural upload — no firewall can block this set.",
-                    "Quickhacked your feed and your wallet. Stay wired, chooms.",
-                    "Pure cyan glow and overclocked chrome. Full res behind the paywall.",
-                    "Breaching your Kiroshis in 4K. Drop a tip to keep the link alive.",
-                    "Zero latency, maximum voltage — straight from the Netrunner chair."
-                ];
-                break;
-            default:
-                return CommentPool.GeneratePhotoCaption(seed);
+        if isNSFW {
+            switch vibeIndex {
+                case 1:
+                    pool = [
+                        "Uncensored Jig-Jig after hours — PPV vault only, no free previews.",
+                        "Pink neon on bare chrome. Unlock the full spicy set right here.",
+                        "Way too explicit for the public feed — Jig-Jig VIPs eat first.",
+                        "Clothes off, neon up. Tip heavy if you want the encore cut.",
+                        "Hotter than a black-market Jig-Jig BD scroll — full private set live.",
+                        "Midnight tease turned all the way up. Vault members get every angle."
+                    ];
+                    break;
+                case 2:
+                    pool = [
+                        "Penthouse private set — corporate expense accounts welcome.",
+                        "Silk dropped on the suite floor. Executive whales to the front.",
+                        "Konpeki after-dark exclusive. High rollers only behind this paywall.",
+                        "Champagne, bare skin, and zero NetWatch filters — worth every eddie.",
+                        "Charter Hill private vault drop. Show me that quarterly bonus.",
+                        "No boardroom dress code here — unlock the full VIP penthouse set."
+                    ];
+                    break;
+                case 3:
+                    pool = [
+                        "Unzipped the merc gear after a clean gig — Afterlife VIPs get first look.",
+                        "No armor, all heat. Tip like you just pulled off a major-league heist.",
+                        "Between contracts and wearing almost nothing. Full set in the Vault.",
+                        "Afterlife regulars asked for something spicier — consider it delivered.",
+                        "Off the clock, out of uniform. Exclusive NSFW drop for my heavy tippers.",
+                        "Dangerous in the street, even worse behind the paywall."
+                    ];
+                    break;
+                case 4:
+                    pool = [
+                        "Direct neural overheat — uncensored 4K set straight from the chair.",
+                        "Stripped the ICE and everything else. Jack in and tip to keep it live.",
+                        "Overclocked, underdressed, and strictly behind the NSFW paywall.",
+                        "Zero firewalls, zero clothes — full spicy Netrunner set unlocked.",
+                        "Breaching your Kiroshis with the uncropped private vault cut.",
+                        "High voltage skin & cyan glow — no public Net feed can host this."
+                    ];
+                    break;
+                default:
+                    pool = [
+                        "Uncensored Vault exclusive — too hot for the public SFW feed.",
+                        "Private PPV drop for my biggest tippers. Zero filters, full heat.",
+                        "You asked for spicy, V delivered. Unlock the full set right here.",
+                        "No N54 censors, no clothes, just Night City after dark.",
+                        "Straight into the NSFW Vault — worth every single eddie.",
+                        "Keeping the whales happy tonight. Drop a tip for the next angle.",
+                        "Behind the paywall where the real eddies live.",
+                        "Late-night private shoot — only my VIP vault gets to see this."
+                    ];
+                    break;
+            }
+        } else {
+            switch vibeIndex {
+                case 1:
+                    pool = [
+                        "Late-night neon glow straight from Jig-Jig Street. Hit sub for more!",
+                        "Pink holograms, wet pavement, and pure Westbrook street style.",
+                        "Walking past Jig-Jig tonight — share this shot with your crew!",
+                        "Neon reflections and midnight street aesthetic. New subs welcome!",
+                        "Westbrook after hours hits different. Public teaser before the main drop.",
+                        "Caught the Jig-Jig signs in 4K — follow the feed for daily sets."
+                    ];
+                    break;
+                case 2:
+                    pool = [
+                        "Suite-level chrome and executive fashion. Follow for daily drops.",
+                        "City skyline above the smog line — clean Charter Hill aesthetic.",
+                        "Dressed to kill in Corpo Plaza. Sub to watch the climb to #1!",
+                        "Konpeki vibes and platinum optics — Night City luxury at its finest.",
+                        "Boardroom sharp, street smart. Share this set with your chooms!",
+                        "Executive chic — public teaser live for all new subscribers."
+                    ];
+                    break;
+                case 3:
+                    pool = [
+                        "Fresh off a gig, still looking preem. Sub to follow the hustle!",
+                        "Afterlife lights, fresh iron, and a killer Night City angle.",
+                        "Between contracts and still owning the feed. Stay preem, chooms!",
+                        "Major leagues energy — drop a follow if you're riding to #1 with me.",
+                        "Survived another Watson gig, celebrated with a clean camera roll drop.",
+                        "Legend in the making. Share this feed with every merc you know!"
+                    ];
+                    break;
+                case 4:
+                    pool = [
+                        "ICE cool, optics locked on you. Jack in and hit subscribe!",
+                        "Direct neural aesthetic — clean cyan glow straight from the Net.",
+                        "Quickhacked the algorithm. Follow the feed for daily 4K shots!",
+                        "Pure cyan neon and overclocked style. New subscribers eat good here.",
+                        "Broadcasting in 4K across Night City — share with your netrunner crew!",
+                        "Zero latency, maximum style — straight from the Netrunner chair."
+                    ];
+                    break;
+                default:
+                    return CommentPool.GeneratePhotoCaption(seed);
+            }
         }
 
         let count = ArraySize(pool);
@@ -182,6 +255,58 @@ public class CommentPool {
             idx = Abs(seed) % count;
         }
         return pool[idx];
+    }
+
+    public static func GetWhaleSpicyRequest(requestId: Int32, rankTier: Int32) -> WhaleSpicyRequest {
+        let req: WhaleSpicyRequest;
+        let slot = ((requestId - 1) % 6) + 1;
+        let rankBonus = Max(0, rankTier - 1) * 75;
+        req.requestId = requestId;
+        switch slot {
+            case 1:
+                req.whaleHandle = "ArasakaExec_VIP";
+                req.requiredVibeIndex = 2;
+                req.bonusEddies = 550 + rankBonus;
+                req.dmPrompt = "Drop something spicy in the NSFW Vault with a [Corpo Chic] vibe — I'll wire a fat bonus.";
+                req.shoutoutComment = "WHALE REQUEST FULFILLED! Worth every eddie — transferring your executive bonus now, V.";
+                break;
+            case 2:
+                req.whaleHandle = "CharterHillSugar";
+                req.requiredVibeIndex = 1;
+                req.bonusEddies = 500 + rankBonus;
+                req.dmPrompt = "Craving an uncensored [Jig-Jig Tease] NSFW drop tonight. Deliver it and I'll tip huge!";
+                req.shoutoutComment = "OH YES! Pure Jig-Jig fire in the Vault — biggest tip of the night just landed!";
+                break;
+            case 3:
+                req.whaleHandle = "MilitechWhale";
+                req.requiredVibeIndex = 3;
+                req.bonusEddies = 600 + rankBonus;
+                req.dmPrompt = "Give me a spicy NSFW [Afterlife VIP] set — eddies are loaded and ready to transfer.";
+                req.shoutoutComment = "EXACTLY what I paid for. Best spicy creator in Night City — bonus wired!";
+                break;
+            case 4:
+                req.whaleHandle = "KiroshiBoardVIP";
+                req.requiredVibeIndex = 4;
+                req.bonusEddies = 575 + rankBonus;
+                req.dmPrompt = "Looking for a private NSFW [Netrunner Glow] drop. Post it to the Vault for a VIP payout!";
+                req.shoutoutComment = "Overclocked my optics with that Vault drop! Private whale bonus sent!";
+                break;
+            case 5:
+                req.whaleHandle = "KonpekiSuite99";
+                req.requiredVibeIndex = 2;
+                req.bonusEddies = 650 + rankBonus;
+                req.dmPrompt = "My penthouse crew wants a spicy NSFW [Corpo Chic] exclusive — name your price, V.";
+                req.shoutoutComment = "Konpeki-grade perfection! Tipped double for fulfilling my NSFW request!";
+                break;
+            default:
+                req.whaleHandle = "CrystalPalaceGuest";
+                req.requiredVibeIndex = 1;
+                req.bonusEddies = 700 + rankBonus;
+                req.dmPrompt = "Bored in orbit — drop a spicy NSFW [Jig-Jig Tease] shot in the Vault for a massive tip!";
+                req.shoutoutComment = "Best view from orbit! Wired a massive Crystal Palace whale bonus to your jar!";
+                break;
+        }
+        return req;
     }
 
     public static func GetCreatorReplies() -> array<String> {
@@ -226,6 +351,18 @@ public class CommentPool {
         tipChanceBonus: Int32,
         guaranteeWhale: Bool,
         vibeIndex: Int32
+    ) -> array<PostComment> {
+        return CommentPool.GenerateCommentsForFeed(count, streetCred, rankTier, tipChanceBonus, guaranteeWhale, vibeIndex, false);
+    }
+
+    public static func GenerateCommentsForFeed(
+        count: Int32,
+        streetCred: Int32,
+        rankTier: Int32,
+        tipChanceBonus: Int32,
+        guaranteeWhale: Bool,
+        vibeIndex: Int32,
+        isNSFW: Bool
     ) -> array<PostComment> {
         let authors: array<String> = [
             "Choomba_99",
@@ -316,6 +453,21 @@ public class CommentPool {
             ArrayPush(bodies, "Overclocked my optics just looking at this drop.");
         }
 
+        if isNSFW {
+            ArrayPush(bodies, "Unlocked the NSFW Vault in 0.1 seconds — worth EVERY single eddie!");
+            ArrayPush(bodies, "Way hotter than any black-market BD on Jig-Jig Street!");
+            ArrayPush(bodies, "Zeroed my wallet for this Vault set and I regret NOTHING.");
+            ArrayPush(bodies, "My Kiroshis almost overheated — drop another spicy set tonight!");
+            ArrayPush(bodies, "Best private PPV drop on Only CyberSkanks, take this tip!");
+            ArrayPush(bodies, "Finally went full NSFW — worth every eddie of the VIP tier!");
+        } else {
+            ArrayPush(bodies, "Just shared your SFW feed to my whole crew — instant sub!");
+            ArrayPush(bodies, "Cleanest aesthetic in Night City, had to hit subscribe!");
+            ArrayPush(bodies, "Love the teaser shots — got me hooked on your page!");
+            ArrayPush(bodies, "Trending across Watson right now, everyone's subbing!");
+            ArrayPush(bodies, "Preem street style! Dropping a follow right away.");
+        }
+
         let whaleAuthors: array<String> = [
             "ArasakaExec_VIP",
             "CharterHillSugar",
@@ -329,21 +481,25 @@ public class CommentPool {
             "CrystalPalaceGuest"
         ];
 
-        let whaleBodies: array<String> = [
-            "Private meetup when? Name your price, eddies are no object.",
-            "My favorite creator in Night City. Drop the location and I'll tip double.",
-            "Worth a whole quarterly bonus. Keep rising to #1.",
-            "Top of my feed every night — VIP tip incoming.",
-            "Best chrome in the city. Let me know if you take in-person clients.",
-            "Just wired a corporate bonus straight to your tip jar.",
-            "Charter Hill's finest are all watching your climb to Legend.",
-            "Consider this tip a retainer for your next private drop.",
-            "Unmatched luxury. You belong at #1 on Only CyberSkanks.",
-            "Putting this straight on my penthouse SmartFrame — take these eddies!"
-        ];
+        let whaleBodies: array<String> = isNSFW
+            ? [
+                "Now THAT is what I pay VIP eddies for. Keep the NSFW Vault loaded!",
+                "Unlocked instantly — transferring an executive bonus straight to your jar.",
+                "Best spicy drop in Night City. Name your price for a private set!",
+                "Worth a whole quarterly bonus. More NSFW drops like this, V!",
+                "Putting this private set straight on my penthouse SmartFrame — huge tip incoming!",
+                "You own the NSFW Vault on Only CyberSkanks. Take these eddies!"
+            ]
+            : [
+                "Great teaser, V — drop something spicier in the NSFW Vault and I'll tip double!",
+                "Love the look, now give us an uncensored NSFW set and watch my eddies fly.",
+                "Clean shot! Post a spicy Vault drop next and I'll empty my corporate account.",
+                "Private meetup or NSFW Vault next? Eddies are no object.",
+                "Top of my feed every night — waiting on that next spicy Vault exclusive!"
+            ];
 
-        let whaleVibeBonus = vibeIndex == 2 ? 10 : 0;
-        let vibeTipBonus = (vibeIndex == 1 || vibeIndex == 3 || vibeIndex == 4) ? 5 : 0;
+        let whaleVibeBonus = (vibeIndex == 2 ? 10 : 0) + (isNSFW ? 12 : 0);
+        let vibeTipBonus = ((vibeIndex == 1 || vibeIndex == 3 || vibeIndex == 4) ? 5 : 0) + (isNSFW ? 10 : 0);
 
         let results: array<PostComment>;
         let i: Int32 = 0;
