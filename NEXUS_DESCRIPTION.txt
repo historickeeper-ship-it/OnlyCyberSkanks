@@ -1,0 +1,138 @@
+[center][size=6][color=#ff2e88][b]ONLY CYBERSKANKS[/b][/color][/size]
+[size=4][color=#33e6ff][b]NETdir://onlycyberskanks.net — Night City's Premier Creator Hustle[/b][/color][/size]
+[size=2][i]Turn V's real Photo Mode shots into subscribers, eddies, rival beef, private VIP meetups, and one very obsessed Netrunner stalker.[/i][/size][/center]
+
+[line]
+
+[center][quote][i]"Every merc in Night City bleeds for fixers. The smart ones make the whole city pay just to look."[/i][/quote][/center]
+
+[size=4][color=#ff2e88][b]// OVERVIEW[/b][/color][/size]
+
+[b]Only CyberSkanks[/b] adds a fully interactive creator platform ([color=#33e6ff][b]NETdir://onlycyberskanks.net[/b][/color]) directly into V's in-game desktop computers via Browser Extension.
+
+Using Cyberpunk 2077 2.2+'s native Photo Mode gallery API, the site streams your [b]actual Photo Mode captures[/b] straight from [code]%USERPROFILE%\Pictures\Cyberpunk 2077[/code] into the in-game browser — no C++ plugins, no external converters, no manual renaming. Pick a shot, roll a Night City vibe and caption, publish it to your feed, climb a live 13-creator leaderboard, cash out eddies, and watch your fame ripple out onto the streets of Night City.
+
+Works great [b]100% standalone[/b], and unlocks deep, automatic cross-mod synergy if you also run [b]Negotiable Affection[/b], [b]NA Client List[/b], [b]NightlyNow.Holo[/b], or [b]StreetLocationSystem[/b].
+
+[line]
+
+[size=4][color=#33e6ff][b]// KEY FEATURES[/b][/color][/size]
+
+[list]
+[*][b][color=#ffd94a]Real Photo Mode Uploads & Cinema Gallery[/color][/b]
+Browse only your un-uploaded Photo Mode captures on the [b]UPLOAD[/b] tab with live previews, brightness controls, and rerollable Night City vibes & captions. Published shots move to your [b]GALLERY[/b] tab in a widescreen Cinema Split view with fan comments, tips, portfolio highlights, a [b]SET AVATAR[/b] toggle, and a one-time [b]Creator Reply[/b] per photo for bonus tips and subs.
+[*][b][color=#ffd94a]10-Tier Creator Progression & Live Leaderboard[/color][/b]
+Climb from [b]Rank 1: Street Amateur[/b] all the way to [b]Rank 10: Top 0.1% Legend[/b] with scaling payout multipliers (up to 2x), tip bonuses, milestone eddie rewards, and a paginated dark-glass [b]Creator Ranks & Perks Roadmap[/b]. Compete against [b]12 live Night City rivals[/b] who actively gain subscribers over in-game time — overtake them for cash bounties and unlock [b]5 Rival Collab DMs[/b].
+[*][b][color=#ffd94a]Daily Goals, Upload Streaks & Promo Boosters[/color][/b]
+Keep an [b]Original Upload Streak[/b] (up to +25% bonus), knock out your [b]Daily Creator Goal[/b] (2 originals/day for +€$300 & +25 subs), or reinvest eddies into next-upload boosters: [b]AD (€$150)[/b] for +50% subs, [b]WHALE (€$350)[/b] for a guaranteed Corpo Whale tipper, and [b]VIRAL (€$750)[/b] for a massive viral sub burst on your next drop.
+[*][b][color=#ffd94a]Persistent Creator Sidebar & Full Save Persistence[/color][/b]
+Track your daily goal, next rival target, rank progress bar, active meetup status, stalker alerts, and live activity feed from the right-hand sidebar. All subscribers, posts, uploaded hashes, streaks, ranks, rivals, and earnings save directly into your Cyberpunk 2077 save file.
+[*][b][color=#ffd94a]The @V_Watch3r Stalker Arc (8 Escalating Stages + Showdown)[/color][/b]
+Fame in Night City comes with a price. As your subscriber count climbs, an obsessed superfan Netrunner ([color=#ff3344][b]@V_Watch3r[/b][/color]) starts tipping your feed, commenting on your photos, and texting V in-game — escalating one stage at a time per photo upload from flattery to subnet breaches and a lethal street showdown.
+[/list]
+
+[line]
+
+[size=4][color=#33e6ff][b]// PROGRESSION & STALKER ARC DETAILS[/b][/color][/size]
+
+[spoiler][b][color=#ffd94a]10 Creator Ranks Roadmap[/color][/b]
+[list]
+[*][b]Rank 1 — Street Amateur[/b] [code][AMATEUR][/code] | 0 Subs, 0 Orig | 100% Payouts
+[*][b]Rank 2 — Kabuki Newcomer[/b] [code][NEWCOMER][/code] | 150 Subs, 3 Orig | 108% Payouts | +€$200 Milestone
+[*][b]Rank 3 — Jig-Jig Regular[/b] [code][REGULAR][/code] | 400 Subs, 6 Orig | 116% Payouts | +€$350 Milestone
+[*][b]Rank 4 — Watson Rising[/b] [code][RISING][/code] | 900 Subs, 10 Orig | 125% Payouts | +€$550 Milestone
+[*][b]Rank 5 — Neon Heartbreaker[/b] [code][STAR][/code] | 1,800 Subs, 15 Orig | 135% Payouts | +€$850 Milestone
+[*][b]Rank 6 — Watson Verified[/b] [code][VERIFIED][/code] | 3,200 Subs, 21 Orig | 146% Payouts | +€$1,200 Milestone
+[*][b]Rank 7 — Afterlife Muse[/b] [code][MUSE][/code] | 5,200 Subs, 28 Orig | 158% Payouts | +€$1,650 Milestone
+[*][b]Rank 8 — Corpo Fantasy[/b] [code][VIP][/code] | 8,000 Subs, 36 Orig | 172% Payouts | +€$2,200 Milestone
+[*][b]Rank 9 — Night City Icon[/b] [code][ICON][/code] | 12,000 Subs, 45 Orig | 186% Payouts | +€$2,800 Milestone
+[*][b]Rank 10 — Top 0.1% Legend[/b] [code][#1 LEGEND][/code] | 18,000 Subs, 55 Orig | 200% Payouts | +€$4,000 Milestone
+[/list]
+[/spoiler]
+
+[spoiler][b][color=#ff3344]@V_Watch3r Stalker Arc (Mild Spoilers)[/color][/b]
+[list]
+[*][b]Pacing (Zero Text Spam):[/b] @V_Watch3r only checks for escalation when V uploads a photo on her PC and advances [b]at most +1 stage per upload[/b] (and waits until V reads & replies to the previous Holo-phone text before sending the next).
+[*][b]8 Escalating Stages:[/b] Unlocks across [b]250 / 700 / 1,400 / 2,400 / 3,800 / 5,500 / 7,500 / 9,500 subscribers[/b] with custom Holo-phone threads, avatar, creepy photo comments, and HUD/sidebar alerts.
+[*][b]Stage 8 Showdown & Ambush:[/b] Pins a crimson showdown marker on the map, GPS, 3D HUD, and Quest Journal against a buffed Tier-3 Netrunner mini-boss. Ignore the challenge for 4+ in-game hours outdoors and @V_Watch3r will ambush V on the street instead.
+[*][b]Victory Reward:[/b] Neutralizing @V_Watch3r awards [b]+€$1,800 bounty[/b] + [b]+450 viral subscribers[/b], sends a final [code]NETWATCH // SYSTEM [SIGNAL TERMINATED][/code] ping, and permanently resolves the arc on that save.
+[/list]
+[/spoiler]
+
+[line]
+
+[size=4][color=#30fa9e][b]// OPTIONAL MOD SYNERGIES (AUTO-DETECTED)[/b][/color][/size]
+
+No patches or config toggles needed — every integration detects automatically at compile time via [code]@if(ModuleExists(...))[/code]:
+
+[list]
+[*][b][color=#30fa9e]Negotiable Affection — A Joytoy Side Hustle[/color][/b]
+[list]
+[*][b]Rank Synergy Bonuses:[/b] Climbing Only CyberSkanks ranks grants [b]+5% to +50% Shift Pay[/b] (+10% extra at #1 on the leaderboard), [b]+8% to +100% Client Demand[/b], [b]+1 to +12 Client Satisfaction[/b], and [b]+1 to +4 BedCred[/b] per rank-up (+19 BC total across all 10 ranks).
+[*][b]Two-Way Word-of-Mouth:[/b] Good Negotiable Affection shifts organically grow your Only CyberSkanks subscriber count.
+[*][b]Private VIP Meetups (CONTACT Tab):[/b] Subscribers DM V for private street-to-apartment VIP meets booked directly from NA-supported apartments (H10, Northside, Japantown, Corpo Plaza, The Glen, or enabled NA Custom Locations). Booking sets a neon-pink map pin, auto-GPS (with fast-travel restore), single close-range 3D marker, Quest Journal card, and live HUD tracker — with zero-risk shift protection so your booked VIP never no-shows or glitches out.
+[*][b]Tier 3+ DollChip Telemetry Gate:[/b] Install a [b]Tier 3+ (Rare or higher) DollChip[/b] to sync Juli's live BedCred standing, shift stats, and loyal client memory straight into your Only CyberSkanks dashboard (until then, check in with Juli on your Holo-phone).
+[/list]
+[*][b][color=#30fa9e]NA Client List[/color][/b]
+VIP meetups automatically pull authentic area-matched Night City locals, faction regulars, and Named Lore VIPs (at Rank 7+) for the exact district you booked from, respecting your Negotiable Affection sexuality & living-NPC settings.
+[*][b][color=#30fa9e]NightlyNow.Holo[/color][/b]
+Enables live in-game Holo-phone SMS threads from [b]@V_Watch3r[/b] with a custom red-visor contact avatar, two-part messages, and player replies.
+[*][b][color=#30fa9e]StreetLocationSystem[/color][/b]
+Places VIP meetup and stalker showdown markers on real surveyed Night City street corners and sidewalks with live crossroad names (automatically falls back to built-in street spots when not installed).
+[/list]
+
+[line]
+
+[size=4][color=#ffd94a][b]// REQUIREMENTS[/b][/color][/size]
+
+[b]Required (Cyberpunk 2077 2.2+ PC):[/b]
+[list]
+[*][b]RED4ext[/b]
+[*][b]redscript[/b]
+[*][b]Codeware[/b]
+[*][b]TweakXL[/b]
+[*][b]Browser Extension[/b] (by r457 & gh057)
+[/list]
+
+[b]Optional (Recommended for Full Experience):[/b]
+[list]
+[*][b]Negotiable Affection[/b] & [b]NA Client List[/b]
+[*][b]NightlyNow.Holo[/b] (for in-game @V_Watch3r SMS texts)
+[*][b]StreetLocationSystem[/b] (for dynamic street corner/sidewalk placement)
+[/list]
+
+[line]
+
+[size=4][color=#ffd94a][b]// INSTALLATION & UNINSTALLATION[/b][/color][/size]
+
+[b]Installing (Vortex / MO2 — Recommended):[/b]
+[list=1]
+[*]Install all required frameworks above.
+[*]Install [b]Only CyberSkanks[/b] using Vortex or Mod Organizer 2 and enable it.
+[*]Launch the game, snap at least one photo in [b]Photo Mode (N)[/b], open any in-game computer, and visit [b]NETdir://onlycyberskanks.net[/b].
+[/list]
+
+[b]Manual Install:[/b]
+Drop the [code]archive[/code] and [code]r6[/code] folders directly into your Cyberpunk 2077 root directory.
+
+[b]Uninstalling Safely (Mid-Playthrough Safe):[/b]
+Finish or cancel any active Only CyberSkanks VIP meetup, save your game, then disable/uninstall via Vortex (or delete [code]archive\pc\mod\OnlyCyberSkanks.archive[/code], [code]r6\scripts\OnlyCyberSkanks\[/code], and [code]r6\tweaks\OnlyCyberSkanks\[/code]). Safe to remove mid-playthrough with no save corruption.
+
+[line]
+
+[size=4][color=#33e6ff][b]// FAQ & TROUBLESHOOTING[/b][/color][/size]
+
+[list]
+[*][b]No photos showing up on the Upload tab?[/b]
+Take at least one screenshot in Cyberpunk 2077's built-in [b]Photo Mode (N)[/b] (saved in [code]%USERPROFILE%\Pictures\Cyberpunk 2077[/code]), then click [b]Refresh[/b] on the Upload tab.
+[*][b]Can I play without Negotiable Affection?[/b]
+Yes! The full website, Photo Mode uploads, 10-rank progression, 12 live rivals, collabs, promo boosters, and the @V_Watch3r stalker arc all work 100% standalone.
+[*][b]Why can't I book a VIP meetup from Afterlife / Riot Penthouse / Lizzie's?[/b]
+Those are Club/House venues in Negotiable Affection rather than street apartments. Book VIP meetups from an NA-supported apartment (H10, Northside, Japantown, Corpo Plaza, The Glen, or any enabled NA Custom Location).
+[/list]
+
+[line]
+
+[center][size=3][color=#ff2e88][b]// CREDITS & THANKS[/b][/color][/size]
+[size=2]Built for the Cyberpunk 2077 modding community.
+Huge thanks to the authors of [b]RED4ext[/b], [b]redscript[/b], [b]Codeware[/b], [b]TweakXL[/b], [b]Browser Extension[/b], [b]Negotiable Affection[/b], [b]NA Client List[/b], [b]NightlyNow.Holo[/b], [b]StreetLocationSystem[/b], and [b]WolvenKit[/b].[/size][/center]
