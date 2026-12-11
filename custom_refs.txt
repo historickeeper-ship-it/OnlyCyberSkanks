@@ -1,0 +1,6 @@
+onlycyberskanks\gui\icons\ocs_site_icon.inkatlas
+onlycyberskanks\gui\icons\ocs_site_icon.xbm
+onlycyberskanks\gui\icons\ocs_stalker_avatar_1080.xbm
+onlycyberskanks\gui\icons\ocs_stalker_avatar.xbm
+source\archive\onlycyberskanks\gui\icons\ocs_site_icon.inkatlas\ocs_site_icon_1080.xbm
+source\archive\onlycyberskanks\gui\icons\ocs_site_icon.inkatlas\ocs_site_icon.xbm

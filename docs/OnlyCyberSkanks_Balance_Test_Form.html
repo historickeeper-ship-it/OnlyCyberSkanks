@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Only CyberSkanks — Playtest &amp; Balance Feedback Form</title>
+<style>
+  :root {
+    --bg: #0c0614;
+    --panel: #150b24;
+    --panel-alt: #1c1030;
+    --border: #4a1c5c;
+    --pink: #ff2e93;
+    --cyan: #4de8ff;
+    --yellow: #ffd94a;
+    --green: #38f29c;
+    --text: #f3effa;
+    --muted: #a69ec0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 16px 64px;
+    background: radial-gradient(circle at top, #1f0c36 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, rgba(255,46,147,0.16), rgba(77,232,255,0.10));
+    border: 2px solid var(--pink);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 24px rgba(255,46,147,0.18);
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+    color: var(--pink);
+    text-transform: uppercase;
+  }
+  header p {
+    margin: 4px 0;
+    color: var(--cyan);
+    font-size: 0.98rem;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .section h2 {
+    margin: 0 0 14px;
+    font-size: 1.15rem;
+    color: var(--yellow);
+    border-bottom: 1px solid rgba(255,217,74,0.22);
+    padding-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .question {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    background: var(--panel-alt);
+    border-radius: 8px;
+    border-left: 3px solid var(--cyan);
+  }
+  .question:last-child { margin-bottom: 0; }
+  .q-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .q-hint {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: -6px 0 10px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  label.opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  label.opt:hover {
+    border-color: var(--pink);
+    background: rgba(255,46,147,0.10);
+  }
+  input[type="radio"], input[type="checkbox"] {
+    accent-color: var(--pink);
+    transform: scale(1.1);
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    background: #0d0718;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  button:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary { background: var(--pink); color: #fff; }
+  .btn-json { background: #266091; color: #fff; }
+  .btn-copy { background: #178a5b; color: #fff; }
+  .btn-reset { background: #302642; color: #ddd; }
+  #status {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: rgba(56,242,156,0.12);
+    border: 1px solid var(--green);
+    color: var(--green);
+    display: none;
+    font-weight: 600;
+  }
+  pre#preview {
+    margin-top: 16px;
+    padding: 14px;
+    background: #090411;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #d7e6f5;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    display: none;
+    max-height: 360px;
+    overflow: auto;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Only CyberSkanks — Balance &amp; Playtest Form</h1>
+    <p>NETdir://onlycyberskanks.net &nbsp;|&nbsp; Multiple-Choice Balance Questionnaire</p>
+    <p class="sub">Fill out the options below and click <strong>Save Report (.md)</strong> (or <strong>.json</strong>) to generate a file you can drop in Discord or share for balance tuning.</p>
+  </header>
+
+  <form id="balanceForm">
+
+    <!-- SECTION 1 -->
+    <div class="section">
+      <h2>1. Playtest Setup</h2>
+
+      <div class="question">
+        <div class="q-title">Tester Name / Discord Handle</div>
+        <input type="text" id="testerName" name="testerName" placeholder="e.g. Choomba_99" />
+      </div>
+
+      <div class="question">
+        <div class="q-title">How long have you tested Only CyberSkanks?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="playtime" value="Under 1 hour"> Under 1 hour</label>
+          <label class="opt"><input type="radio" name="playtime" value="1 - 3 hours"> 1 – 3 hours</label>
+          <label class="opt"><input type="radio" name="playtime" value="3 - 10 hours"> 3 – 10 hours</label>
+          <label class="opt"><input type="radio" name="playtime" value="10+ hours"> 10+ hours</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Highest Creator Rank reached during testing</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 1 - Street Amateur"> R1: Street Amateur</label>
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 2 - Jig-Jig Regular"> R2: Jig-Jig Regular</label>
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 3 - Kabuki Star"> R3: Kabuki Star</label>
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 4 - Watson Verified"> R4: Watson Verified</label>
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 5 - Corpo Fantasy"> R5: Corpo Fantasy</label>
+          <label class="opt"><input type="radio" name="rankReached" value="Rank 6 - Top 0.1% Legend"> R6: Top 0.1% Legend</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Optional Integrations Installed (select all that apply)</div>
+        <div class="options">
+          <label class="opt"><input type="checkbox" name="integrations" value="Negotiable Affection"> Negotiable Affection</label>
+          <label class="opt"><input type="checkbox" name="integrations" value="StreetLocationSystem"> StreetLocationSystem</label>
+          <label class="opt"><input type="checkbox" name="integrations" value="Standalone (None)"> Standalone (OCS only)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section">
+      <h2>2. Upload Payouts &amp; Subscriber Growth</h2>
+
+      <div class="question">
+        <div class="q-title">Overall Eddie payouts per photo upload</div>
+        <div class="q-hint">Base €$400 + €$150 Original Bonus + Sub Bonus (up to €$4,000) + Tips × Rank/Streak multiplier</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="payoutBalance" value="Way too low"> Way too low</label>
+          <label class="opt"><input type="radio" name="payoutBalance" value="Slightly too low"> Slightly too low</label>
+          <label class="opt"><input type="radio" name="payoutBalance" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="payoutBalance" value="Slightly too high"> Slightly too high</label>
+          <label class="opt"><input type="radio" name="payoutBalance" value="Way too high / breaks economy"> Way too high / breaks economy</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Subscriber growth per upload</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="subGrowth" value="Too slow / grindy"> Too slow / grindy</label>
+          <label class="opt"><input type="radio" name="subGrowth" value="Slightly slow"> Slightly slow</label>
+          <label class="opt"><input type="radio" name="subGrowth" value="Well paced"> Well paced</label>
+          <label class="opt"><input type="radio" name="subGrowth" value="Slightly fast"> Slightly fast</label>
+          <label class="opt"><input type="radio" name="subGrowth" value="Way too fast"> Way too fast</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Tip frequency &amp; Corpo Whale tip amounts</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="tipBalance" value="Too rare / too small"> Too rare / too small</label>
+          <label class="opt"><input type="radio" name="tipBalance" value="Balanced"> Balanced</label>
+          <label class="opt"><input type="radio" name="tipBalance" value="Too frequent / too generous"> Too frequent / too generous</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section">
+      <h2>3. Ranks, Live Rivals &amp; Collabs</h2>
+
+      <div class="question">
+        <div class="q-title">Original photo count requirements per rank (2 / 5 / 10 / 16 / 25 originals)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="originalReqs" value="Too many photos required"> Too many photos required</label>
+          <label class="opt"><input type="radio" name="originalReqs" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="originalReqs" value="Too few photos required"> Too few photos required</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Live Rival subscriber growth speed over in-game time</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="rivalSpeed" value="Too slow (never feel threatened)"> Too slow (no challenge)</label>
+          <label class="opt"><input type="radio" name="rivalSpeed" value="Just right (fun competition)"> Just right (fun competition)</label>
+          <label class="opt"><input type="radio" name="rivalSpeed" value="Too fast (hard to keep up)"> Too fast (hard to keep up)</label>
+          <label class="opt"><input type="radio" name="rivalSpeed" value="Did not notice rival growth"> Didn't notice rival growth</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Rival Collab DM rewards (+€$900 to +€$4,000 &amp; +110 to +400 subs)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="collabBalance" value="Too small"> Too small</label>
+          <label class="opt"><input type="radio" name="collabBalance" value="Rewarding & balanced"> Rewarding &amp; balanced</label>
+          <label class="opt"><input type="radio" name="collabBalance" value="Too generous"> Too generous</label>
+          <label class="opt"><input type="radio" name="collabBalance" value="Did not trigger one yet"> Didn't trigger one yet</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section">
+      <h2>4. Daily Goals, Streaks &amp; Promo Boosters</h2>
+
+      <div class="question">
+        <div class="q-title">Daily Creator Goal (2 originals/day → +€$750 &amp; +35 subs)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="dailyGoal" value="Reward feels too small"> Reward feels too small</label>
+          <label class="opt"><input type="radio" name="dailyGoal" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="dailyGoal" value="Too easy / too rewarding"> Too easy / too rewarding</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Original Upload Streak (+5% per upload up to +25%, decays after 2 in-game days)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="streakBalance" value="Decays too fast"> Decays too fast</label>
+          <label class="opt"><input type="radio" name="streakBalance" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="streakBalance" value="Too forgiving / bonus too high"> Too forgiving / bonus too high</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Promo Boosters value (Ad €$250 / Whale €$600 / Viral Push €$1,200)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="promoBalance" value="Too expensive for the return"> Too expensive for return</label>
+          <label class="opt"><input type="radio" name="promoBalance" value="Well balanced"> Well balanced</label>
+          <label class="opt"><input type="radio" name="promoBalance" value="Too cheap / abusable"> Too cheap / abusable</label>
+          <label class="opt"><input type="radio" name="promoBalance" value="Did not use boosters"> Didn't use boosters</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section">
+      <h2>5. Negotiable Affection &amp; VIP Meetups (Optional)</h2>
+
+      <div class="question">
+        <div class="q-title">Contact Me fan DM unlock frequency</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="dmFrequency" value="Too rare"> Too rare</label>
+          <label class="opt"><input type="radio" name="dmFrequency" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="dmFrequency" value="Too frequent"> Too frequent</label>
+          <label class="opt"><input type="radio" name="dmFrequency" value="N/A (NA not installed)"> N/A (NA not installed)</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">VIP Meetup bonus eddies (+€$250 to +€$3,000 + Repeat VIP up to +60%)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="vipPayout" value="Too low"> Too low</label>
+          <label class="opt"><input type="radio" name="vipPayout" value="Just right"> Just right</label>
+          <label class="opt"><input type="radio" name="vipPayout" value="Too high"> Too high</label>
+          <label class="opt"><input type="radio" name="vipPayout" value="N/A"> N/A</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">NA Fame Multipliers (+10–60% Pay, +15–100% Demand, +2–12 Sat, +4–20 BedCred)</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="naSynergy" value="Too weak"> Too weak</label>
+          <label class="opt"><input type="radio" name="naSynergy" value="Feels great & balanced"> Feels great &amp; balanced</label>
+          <label class="opt"><input type="radio" name="naSynergy" value="Too strong / snowballs too fast"> Too strong / snowballs fast</label>
+          <label class="opt"><input type="radio" name="naSynergy" value="N/A"> N/A</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Meetup pin placement, GPS routing &amp; [F] trigger reliability</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="meetupReliability" value="Worked smoothly every time"> Worked smoothly every time</label>
+          <label class="opt"><input type="radio" name="meetupReliability" value="Mostly worked, minor hiccups"> Mostly worked, minor hiccups</label>
+          <label class="opt"><input type="radio" name="meetupReliability" value="Had issues starting meetup or bad pin"> Had issues starting / bad pin</label>
+          <label class="opt"><input type="radio" name="meetupReliability" value="N/A"> N/A</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section">
+      <h2>6. UI, Gallery &amp; Overall Feel</h2>
+
+      <div class="question">
+        <div class="q-title">Photo Mode loading, Upload preview &amp; Cinema Gallery usability</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="uiUsability" value="Great - fast & easy to use"> Great — fast &amp; easy</label>
+          <label class="opt"><input type="radio" name="uiUsability" value="Good - minor layout/text tweaks needed"> Good — minor layout tweaks</label>
+          <label class="opt"><input type="radio" name="uiUsability" value="Needs work (clipping/slow/confusing)"> Needs work (clipping/slow)</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Overall Mod Balance Rating</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="overallRating" value="5/5 - Ready for release"> 5/5 — Ready for release</label>
+          <label class="opt"><input type="radio" name="overallRating" value="4/5 - Great, small number tweaks"> 4/5 — Great, small tweaks</label>
+          <label class="opt"><input type="radio" name="overallRating" value="3/5 - Fun, needs balance pass"> 3/5 — Fun, needs balance pass</label>
+          <label class="opt"><input type="radio" name="overallRating" value="2/5 - Major balance/bug issues"> 2/5 — Major balance/bug issues</label>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">Additional Notes, Bugs, or Specific Number Suggestions (Optional)</div>
+        <textarea id="notes" name="notes" placeholder="e.g., Viral Push felt slightly cheap at Rank 4, or Kabuki meetup pin worked great!"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="saveMdBtn">💾 Save Report (.md)</button>
+      <button type="button" class="btn-json" id="saveJsonBtn">📦 Save Report (.json)</button>
+      <button type="button" class="btn-copy" id="copyBtn">📋 Copy Report for Discord</button>
+      <button type="reset" class="btn-reset" id="resetBtn">↺ Reset Form</button>
+    </div>
+
+    <div id="status"></div>
+    <pre id="preview"></pre>
+  </form>
+</div>
+
+<script>
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : "(Not answered)";
+  }
+
+  function getChecks(name) {
+    const els = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`));
+    return els.length ? els.map(e => e.value) : ["(None selected)"];
+  }
+
+  function collectData() {
+    const tester = (document.getElementById("testerName").value || "Anonymous").trim();
+    const notes = (document.getElementById("notes").value || "").trim() || "(None)";
+    return {
+      mod: "Only CyberSkanks",
+      submittedAt: new Date().toISOString(),
+      tester,
+      setup: {
+        playtime: getRadio("playtime"),
+        rankReached: getRadio("rankReached"),
+        integrations: getChecks("integrations")
+      },
+      economy: {
+        payoutBalance: getRadio("payoutBalance"),
+        subGrowth: getRadio("subGrowth"),
+        tipBalance: getRadio("tipBalance")
+      },
+      progression: {
+        originalReqs: getRadio("originalReqs"),
+        rivalSpeed: getRadio("rivalSpeed"),
+        collabBalance: getRadio("collabBalance")
+      },
+      goalsAndBoosters: {
+        dailyGoal: getRadio("dailyGoal"),
+        streakBalance: getRadio("streakBalance"),
+        promoBalance: getRadio("promoBalance")
+      },
+      negotiableAffection: {
+        dmFrequency: getRadio("dmFrequency"),
+        vipPayout: getRadio("vipPayout"),
+        naSynergy: getRadio("naSynergy"),
+        meetupReliability: getRadio("meetupReliability")
+      },
+      uiAndOverall: {
+        uiUsability: getRadio("uiUsability"),
+        overallRating: getRadio("overallRating")
+      },
+      notes
+    };
+  }
+
+  function formatMarkdown(d) {
+    return [
+      `# Only CyberSkanks — Balance Playtest Report`,
+      `- **Tester:** ${d.tester}`,
+      `- **Submitted:** ${d.submittedAt}`,
+      `- **Playtime:** ${d.setup.playtime}`,
+      `- **Highest Rank Reached:** ${d.setup.rankReached}`,
+      `- **Integrations:** ${d.setup.integrations.join(", ")}`,
+      ``,
+      `## Upload Economy & Growth`,
+      `- **Eddie Payouts per Upload:** ${d.economy.payoutBalance}`,
+      `- **Subscriber Growth Rate:** ${d.economy.subGrowth}`,
+      `- **Tips & Corpo Whales:** ${d.economy.tipBalance}`,
+      ``,
+      `## Ranks, Live Rivals & Collabs`,
+      `- **Original Photo Requirements:** ${d.progression.originalReqs}`,
+      `- **Live Rival Growth Speed:** ${d.progression.rivalSpeed}`,
+      `- **Rival Collab DM Rewards:** ${d.progression.collabBalance}`,
+      ``,
+      `## Daily Goals, Streaks & Boosters`,
+      `- **Daily Creator Goal:** ${d.goalsAndBoosters.dailyGoal}`,
+      `- **Original Upload Streak:** ${d.goalsAndBoosters.streakBalance}`,
+      `- **Promo Boosters Value:** ${d.goalsAndBoosters.promoBalance}`,
+      ``,
+      `## Negotiable Affection & VIP Meetups`,
+      `- **Contact DM Frequency:** ${d.negotiableAffection.dmFrequency}`,
+      `- **VIP Meetup Bonus Eddies:** ${d.negotiableAffection.vipPayout}`,
+      `- **NA Fame Multipliers:** ${d.negotiableAffection.naSynergy}`,
+      `- **Meetup Pin & [F] Reliability:** ${d.negotiableAffection.meetupReliability}`,
+      ``,
+      `## UI & Overall Rating`,
+      `- **UI / Gallery Usability:** ${d.uiAndOverall.uiUsability}`,
+      `- **Overall Balance Rating:** ${d.uiAndOverall.overallRating}`,
+      ``,
+      `## Additional Notes`,
+      `${d.notes}`
+    ].join("\n");
+  }
+
+  function safeSlug(str) {
+    return (str || "anonymous").toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "anonymous";
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function showResult(message, previewText) {
+    const status = document.getElementById("status");
+    const preview = document.getElementById("preview");
+    status.textContent = message;
+    status.style.display = "block";
+    preview.textContent = previewText;
+    preview.style.display = "block";
+  }
+
+  document.getElementById("saveMdBtn").addEventListener("click", () => {
+    const data = collectData();
+    const md = formatMarkdown(data);
+    const dateStamp = data.submittedAt.slice(0, 10);
+    const filename = `OCS_Balance_Report_${safeSlug(data.tester)}_${dateStamp}.md`;
+    downloadFile(filename, md, "text/markdown;charset=utf-8");
+    showResult(`Saved "${filename}"! Drop this file in Discord or docs/test_reports/ so it can be read directly.`, md);
+  });
+
+  document.getElementById("saveJsonBtn").addEventListener("click", () => {
+    const data = collectData();
+    const json = JSON.stringify(data, null, 2);
+    const dateStamp = data.submittedAt.slice(0, 10);
+    const filename = `OCS_Balance_Report_${safeSlug(data.tester)}_${dateStamp}.json`;
+    downloadFile(filename, json, "application/json;charset=utf-8");
+    showResult(`Saved "${filename}"! Drop this file in Discord or docs/test_reports/ so it can be read directly.`, json);
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const data = collectData();
+    const md = formatMarkdown(data);
+    try {
+      await navigator.clipboard.writeText("```markdown\n" + md + "\n```");
+      showResult("Copied Discord-formatted report to clipboard!", md);
+    } catch {
+      showResult("Clipboard blocked by browser — copy from the preview box below or click Save Report (.md).", md);
+    }
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("status").style.display = "none";
+    document.getElementById("preview").style.display = "none";
+  });
+</script>
+</body>
+</html>
