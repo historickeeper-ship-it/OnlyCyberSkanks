@@ -1,6 +1,6 @@
 # Only CyberSkanks — Discord Post Series
 
-Each post below is formatted for Discord and verified to stay strictly under Discord's **2,000-character** standard message limit. Copy and paste each section as its own message or thread post.
+The posts below are formatted for Discord and kept under Discord's **2,000-character** message limit. Copy each section as its own message or thread post.
 
 ---
 
@@ -8,106 +8,107 @@ Each post below is formatted for Discord and verified to stay strictly under Dis
 
 ```markdown
 # 📸 Only CyberSkanks — Cyberpunk 2077 Mod
-**`NETdir://onlycyberskanks.net`** — Turn V's real **Photo Mode** captures into a Night City creator empire, right from V's in-game desktop computers!
+**`NETdir://onlycyberskanks.net`** — Turn V's real **Photo Mode** captures into a Night City creator empire from V's in-game desktop computers!
 
 ### 🌟 What Is It?
-Only CyberSkanks adds a full creator platform to Night City's Net directory via **Browser Extension**:
-- Upload your **real Photo Mode screenshots** straight from `Pictures\Cyberpunk 2077` (no C++ plugin needed — uses Cyberpunk 2077 2.2+'s native Gallery API).
-- Grow your subscriber base, climb **6 Creator Ranks**, overtake **12 live Night City rivals**, complete **Rival Collab DMs**, and cash out real eddies to V's wallet.
-- Includes optional, auto-detected two-way synergy with **Negotiable Affection** and **StreetLocationSystem** (private VIP fan meetup DMs, street GPS pins, and fame multipliers).
-- Works exclusively on **real in-world desktop computers** (automatically ignores handheld/portable/vehicle virtual PCs).
+Only CyberSkanks adds a creator platform to Night City's Net directory via **Browser Extension**:
+- Upload real Photo Mode screenshots from `%USERPROFILE%\Pictures\Cyberpunk 2077` using Cyberpunk 2077 2.2+'s native Gallery API (no C++ plugin or converter).
+- Grow subscribers, climb **10 Creator Ranks**, compete with **12 live rivals**, complete Rival Collab DMs, receive whale requests, and cash out eddies.
+- Play standalone, or enable optional auto-detected synergy with **Negotiable Affection**, **NA Client List**, **NightlyNow.Holo**, and **StreetLocationSystem**.
+- Works exclusively on real in-world desktop computers; handheld, portable, and vehicle virtual PCs are ignored.
 
 ### 📋 Requirements
 - **Cyberpunk 2077 2.2+ (PC)**
 - **RED4ext**
 - **redscript**
 - **Codeware**
+- **TweakXL**
 - **Browser Extension** (by r457 & gh057)
 
-### 🔗 Optional Integrations (Auto-Detected)
-- **Negotiable Affection** — unlocks the **Contact Me** VIP Meetup inbox, BedCred rewards, and shift fame bonuses.
-- **StreetLocationSystem (v1.6+)** — places VIP meetup pins at real Night City intersections with street/crossroad names.
-
 ### 🛠️ Installation
-Drop the `archive` and `r6` folders from the zip directly into your Cyberpunk 2077 installation folder (e.g. `Steam\steamapps\common\Cyberpunk 2077\`). Everything saves persistently with your playthrough!
+Install the requirements, then install with Vortex/MO2 or drop the mod's `archive` and `r6` folders into your Cyberpunk 2077 root (for example `Steam\steamapps\common\Cyberpunk 2077\`).
 
-*(See the posts below for full details on Photo Mode Uploads, Ranks/Rivals, and Negotiable Affection VIP Meetups!)*
+Take a Photo Mode screenshot (`N`), open an in-game desktop computer, and visit the site. Optional integrations are detected automatically.
 ```
 
 ---
 
-## POST 2 — Creator Login, Real Photo Mode Uploads & Gallery
+## POST 2 — Uploads, Gallery & Whale Requests
 
 ```markdown
-# 🖼️ Real Photo Mode Uploads, Login & Cinema Gallery
+# 🖼️ Photo Mode Uploads, Gallery & Whale Requests
 
-### 🔐 Creator Login & Avatar
-- On your first visit to **`NETdir://onlycyberskanks.net`**, browse your `Pictures\Cyberpunk 2077` captures to pick V's **Account Holder Avatar**, enter your masked Neural Key password, and sign in as **V**.
-- Returning visits remember your account, avatar, rank, and stats (and you can swap your avatar anytime from the Gallery tab).
+### 🔐 Creator Login
+- On your first visit, choose a real Photo Mode capture as V's Account Holder Avatar, enter the masked Neural Key password, and sign in as **V**.
+- Your account, avatar, rank, posts, stats, and earnings persist with your save.
 
-### 📤 Upload Tab (Unused Captures Only)
-- Automatically scans `Pictures\Cyberpunk 2077` (sorted newest first) and shows **only un-uploaded captures** in a large `16:9` live preview frame.
-- **Original Bonus:** Every new Photo Mode capture earns a **+€$150 Original Bonus** and builds your **Original Upload Streak**.
-- **5 Photo Vibes & Captions:** Cycle between *Auto*, *Jig-Jig Tease*, *Corpo Chic*, *Afterlife VIP*, and *Netrunner Glow* to shape fan reactions, unlock vibe-specific comments/whales, and complete **Rival Collab DMs**.
-- **Per-Photo Brightness Control:** Cycle `100% / 135% / 175% / 220%` right on the preview (saved permanently per photo across saves).
-- Snap a new photo in Photo Mode (`N`) anytime and hit **Refresh** to see it immediately.
+### 📤 Upload Tab
+- Scans `%USERPROFILE%\Pictures\Cyberpunk 2077`, sorted newest first, and shows only unused captures in a live `1120×630` preview.
+- Choose SFW or NSFW, reroll Night City vibes/captions, adjust brightness, and publish. SFW posts are public viral teasers; NSFW posts are paid VIP Vault drops.
+- Every original earns a **+€$150 Original Bonus** and builds an upload streak (up to **+25%**).
+- Use **Refresh** after taking a new Photo Mode shot.
 
-### 🎞️ Published Gallery (Cinema Split View)
-- Uploaded captures automatically move out of Upload and into your **Published Gallery** — featuring a massive full-height `1760×990` photo viewer alongside a fan comments drawer.
-- Scroll with the **mouse wheel** or `< PREV / NEXT >`, view permanently saved likes/earnings/captions, read rank-tiered comments (including Afterlife VIPs at Rank 3+ and Corpo Whales at Rank 4+), and track your **Portfolio Highlights** (total originals, best earning post, most likes).
+### 🎞️ Published Gallery
+- Uploaded photos leave Upload and appear in the Gallery's cinema split view with comments, likes, tips, earnings, captions, portfolio highlights, and **SET AS AVATAR**.
+- A one-time Creator Reply can add bonus tips and subscribers. Removing a tracked photo subtracts subscribers credited to that upload/reply; older saves have no per-photo history to backfill.
+
+### 🐋 Whale Spicy Requests
+- Whales can DM a required **NSFW** feed and vibe with a bonus reward.
+- Track the request in the **REQUESTS** tab, jump to Upload, and fulfill it with a matching original. Completed requests retain the whale handle, vibe, post number, and actual payout.
 ```
 
 ---
 
-## POST 3 — Progression, Economy, Live Rivals & Promo Boosters
+## POST 3 — Ranks, Rivals, Economy & Stalker Arc
 
 ```markdown
-# 🏆 Creator Ranks, 12 Live Rivals & Economy
+# 🏆 10 Creator Ranks, 12 Rivals & Night City Fame
 
-### 📈 6 Creator Ranks (Subs + Originals)
-Climb through 6 tiers — each unlocking higher payout multipliers, better tip chances, milestone eddie payouts, and richer fan tiers:
-1. **Street Amateur** — Base payouts
-2. **Jig-Jig Regular** (`150 subs / 2 orig`) — `+15%` pay, `+5%` tip chance, `+€$500`
-3. **Kabuki Star** (`500 subs / 5 orig`) — `+30%` pay, `+10%` tip chance, Afterlife VIPs, `+€$1,250`
-4. **Watson Verified** (`1,500 subs / 10 orig`) — `+50%` pay, `+15%` tip chance, Corpo Whales, `+€$2,500`
-5. **Corpo Fantasy** (`4,000 subs / 16 orig`) — `+75%` pay, `+22%` tip chance, High-Rollers, `+€$5,000`
-6. **Top 0.1% Legend** (`10,000 subs / 25 orig`) — `2x` pay, `+30%` tip chance, `#1` Icon, `+€$10,000`
+### 📈 Creator Ranks (Subscribers / Originals)
+1. Street Amateur — `0 / 0`, 100% payouts
+2. Kabuki Newcomer — `150 / 3`, 108%, +€$200
+3. Jig-Jig Regular — `400 / 6`, 116%, +€$350
+4. Watson Rising — `900 / 10`, 125%, +€$550
+5. Neon Heartbreaker — `1,800 / 15`, 135%, +€$850
+6. Watson Verified — `3,200 / 21`, 146%, +€$1,200
+7. Afterlife Muse — `5,200 / 28`, 158%, +€$1,650
+8. Corpo Fantasy — `8,000 / 36`, 172%, +€$2,200
+9. Night City Icon — `12,000 / 45`, 186%, +€$2,800
+10. Top 0.1% Legend — `18,000 / 55`, 200%, +€$4,000
 
-### ⚔️ 12 Live Rivals & Collab DMs
-- Compete against **12 Night City creators** (*@WatsonNewbie* → *@LizzyShadow*) whose subscriber counts **grow over in-game time** — you'll get a HUD alert if a rival overtakes you!
-- Passing a rival pays a defeat bonus, triggers a custom callout comment, and unlocks **5 Rival Collab DMs** (upload a matching Vibe for up to `+€$4,000` & `+400 subs`).
+### ⚔️ Live Rivals & Collabs
+- Compete against **12 Night City creators** whose subscriber counts grow over in-game time.
+- Overtaking a rival pays a cash bounty, adds a callout comment, and can unlock one of **5 Rival Collab DMs**. Match the requested vibe for bonus eddies and subscribers.
 
-### 💸 Daily Goals, Streaks & Promo Boosters
-- **Daily Creator Goal:** Upload `2` original captures per in-game day for **+€$750 & +35 subs**.
-- **Original Upload Streak:** `+5%` payout per consecutive original (up to `+25%`; decays after 2+ in-game days without posting).
-- **Promo Boosters:** Reinvest eddies into **Jig-Jig Ad** (`€$250`, +50% subs next upload), **Corpo Whale** (`€$600`, guaranteed whale tip), or **Viral Push** (`€$1,200`, instant sub burst once per in-game day).
-- **Income Tab & Creator Sidebar:** Track lifetime/pending eddies, cash out anytime, and monitor goals, next rival target, and live activity feed.
+### 💸 Goals & Boosters
+- Upload **2 originals per in-game day** for **+€$300 and +25 subs**.
+- Reinvest eddies into **AD (€$150)** for +50% subs, **WHALE (€$350)** for a guaranteed Corpo Whale tipper, or **VIRAL (€$750)** for a large bonus-sub burst.
+- The Income tab and sidebar track payouts, pending eddies, goals, rank progress, rivals, meetups, and activity.
+
+### 🕶️ @V_Watch3r Stalker Arc
+- Someone is watching you.
 ```
 
 ---
 
-## POST 4 — Negotiable Affection & StreetLocationSystem Synergy
+## POST 4 — Optional Integrations & VIP Meetups
 
 ```markdown
-# 💋 Negotiable Affection & StreetLocationSystem Synergy
+# 💋 Optional Integrations & VIP Meetups
 
-Both integrations are **100% optional and auto-detected** — no extra setup or patches needed!
+All integrations are optional and auto-detected. No patches or config toggles are required.
 
-### 💌 Contact Me — Private VIP Fan Meetups
-- As V's subscriber count climbs, **12 Negotiable Affection NPCs** across 4 tiers (*Street Fans*, *Rich Fans*, *Corpo VIPs*, and *Arasaka Whales*) will DM V for in-person meetups (respecting NA's sexuality preference, deceased status, Rank, and BedCred).
-- Accept a DM to pin an unremovable **neon-pink meetup marker + GPS route** in your current district:
-  - With **StreetLocationSystem**, pins spawn at surveyed intersections with real street/crossroad names.
-  - Without SLS, falls back seamlessly to built-in street spots across Night City.
-- Arrive **on foot** in your Joytoy outfit and press **`[F]`** to start the encounter with that **exact NPC**.
-- **Guaranteed Safe VIP Meetups:** Booked meetups use NA's zero-risk Haven roll (`0%` random fail), pay a **VIP Bonus** (`+€$250` to `+€$3,000` + bonus subs), and build **Repeat VIP** bonuses (`+15%` per repeat, up to `+60%`)!
+### 💌 Negotiable Affection
+- Subscriber growth unlocks private VIP meetup DMs from eligible NA-supported apartments (H10, Northside, Japantown, Corpo Plaza, The Glen, or enabled custom locations).
+- Accept a request to create a neon-pink map pin, GPS route, street-level marker, journal card, and HUD tracker. Arrive on foot in your Joytoy outfit and press **[F]** to trigger the exact NPC.
+- Booked VIPs use zero-risk shift protection, pay a VIP bonus, and build repeat-meetup bonuses.
+- OCS rank synergy boosts NA shift pay, client demand, satisfaction, and BedCred. Good NA shifts also bring subscribers back to your OCS feed.
+- A Tier 3+ (Rare or higher) DollChip enables live BedCred, shift stats, and loyal-client telemetry in the dashboard.
 
-### 🔄 Two-Way Fame Multipliers
-Climbing Only CyberSkanks ranks directly buffs your Negotiable Affection career (tracked live on the **Ranks** and **Income** tabs):
-- **Shift Payout Bonus:** `+10%` to `+50%` by rank (plus `+10%` when `#1` on the leaderboard!)
-- **Client Demand:** `+15%` to `+100%` faster client attraction while walking the beat
-- **Star Power Satisfaction:** `+2` to `+12` bonus client satisfaction on good shifts
-- **Rank-Up BedCred:** `+4` to `+20` BedCred points awarded on every OCS rank-up
-- **Word-of-Mouth Growth:** Good NA shifts automatically bring new subscribers back to V's Only CyberSkanks feed!
+### 🔗 Additional Synergy
+- **NA Client List:** area-matched locals, faction regulars, and Named Lore VIPs.
+- **NightlyNow.Holo:** live @V_Watch3r Holo-phone SMS and player replies.
+- **StreetLocationSystem (v1.6+):** surveyed street-corner and sidewalk placement with live crossroad names; otherwise the built-in street pool is used.
 
-📊 *Help us tune the economy & progression! Download and fill out the attached **Balance Testing Form** (`OnlyCyberSkanks_Balance_Test_Form.html`) and drop your saved `.md` report in this channel!*
+📊 Help tune the economy and progression with the attached **Balance Testing Form** (`OnlyCyberSkanks_Balance_Test_Form.html`) and share your saved report!
 ```
